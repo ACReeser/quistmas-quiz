@@ -392,3 +392,57 @@ button.team-name-small{
     transform: scale(1);
   }
 }
+/* Host mode: lobby panel in the wizard, and the status chip/banner on the TV */
+.host-lobby {
+  margin-top: 2vh;
+  padding: 1.2vh 24px;
+  border: 2px solid white;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5vh;
+}
+.host-lobby-connected {
+  border-color: gold;
+}
+.host-lobby-error {
+  border-color: crimson;
+}
+.host-lobby-code {
+  font-size: clamp(2rem, 8vmin, 4.5rem);
+  font-weight: bold;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em; /* balances the trailing letter-spacing */
+}
+.host-lobby-status {
+  font-size: 1.1em;
+}
+.host-lobby-url {
+  font-size: 0.8em;
+  opacity: 0.8;
+  word-break: break-all;
+}
+.host-banner {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 100;
+  padding: 4px 12px;
+  border-bottom-left-radius: 8px;
+  font-weight: bold;
+  font-size: clamp(0.8rem, 2vmin, 1.2rem);
+}
+.host-banner-chip {
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+}
+.host-banner-disconnected {
+  left: 0;
+  text-align: center;
+  background: crimson;
+  color: white;
+  border-radius: 0;
+  font-size: clamp(1rem, 3vmin, 1.8rem);
+  padding: 8px 12px;
+}

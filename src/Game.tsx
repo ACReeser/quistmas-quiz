@@ -1,7 +1,11 @@
-import React, { useEffect, useReducer } from 'react';
+import React, { useEffect, useReducer, useRef } from 'react';
 import './App.css';
 import Question from './Question';
 import BuzzerQuestion from './BuzzerQuestion';
+import HostStatusBanner from './HostStatusBanner';
+import type { DisplayRemote } from './remote/useDisplayRemote';
+import { toGameAction } from './remote/protocol';
+import { buildSnapshot } from './remote/snapshot';
 import { cloneCategories, getQuestionSet } from './QuestionSets';
 import { GameConfig } from './GameConfig';
 import {
@@ -45,11 +49,14 @@ function Game(props: {
   backToMenu: () => void,
   initialCurrentTeam?: number,
   initialNextTeam?: number,
-  // False when something else (a remote host) is driving the game: the board and the
-  // question buttons are hidden/disabled and this screen only displays.
+  // The host's phone, if the game was started with one. While it is connected it drives
+  // the game and this screen only displays; if it drops, the on-screen controls come back.
+  remote?: DisplayRemote | null,
+  // Overrides the above: false hides the board and question buttons so the screen only displays.
   controlsEnabled?: boolean
 }) {
-  const controlsEnabled = props.controlsEnabled ?? true;
+  const remote = props.remote ?? null;
+  const controlsEnabled = props.controlsEnabled ?? remote?.hostStatus !== 'connected';
   const [state, dispatch] = useReducer(
     (s: IGameState, action: GameAction) => gameReducer(s, action, props.config, props.teams),
     undefined,
@@ -80,6 +87,25 @@ function Game(props: {
     localStorage.setItem('done', JSON.stringify(answeredCells(state.categories)));
   }, [state.pointSum, state.categories]);
 
+  // Tell the host's phone what is going on (it also sees the answer, which we don't show).
+  const sendSnapshot = remote?.sendSnapshot;
+  useEffect(() => {
+    sendSnapshot?.(buildSnapshot({ status: 'playing', teams: props.teams, config: props.config, game: state }));
+  }, [sendSnapshot, state, props.teams, props.config]);
+
+  // Actions from the host's phone go through the same reducer as taps on this screen.
+  // The scoop order is random, so the TV makes it, from the latest state.
+  const latest = useRef({ state, teamCount: props.teams.length });
+  latest.current = { state, teamCount: props.teams.length };
+  const onRemoteAction = remote?.onAction;
+  useEffect(() => {
+    if (!onRemoteAction) return;
+    return onRemoteAction(action => {
+      const { state: current, teamCount } = latest.current;
+      dispatch(toGameAction(action, () => makeScoopOrder(teamCount, current.currentTeamTurn)));
+    });
+  }, [onRemoteAction]);
+
   // BuzzerQuestion ignores the round robin parts of the flow; both take the same props.
   const QuestionComponent = props.config.flowType === 'buzzer' ? BuzzerQuestion : Question;
   const zoomQuestion = (catI: number, rowI: number) => {
@@ -99,6 +125,7 @@ function Game(props: {
   const currentRow = questionRow(state);
   return (
     <div className='App-flex-v'>
+      {remote && <HostStatusBanner code={remote.code} status={remote.hostStatus} />}
       <div>
         <table className='jeopardy'>
           <thead>

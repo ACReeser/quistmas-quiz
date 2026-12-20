@@ -1,9 +1,19 @@
 import React from 'react';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import './App.css';
 import Game from './Game';
 import NewGameWizard from './NewGameWizard';
 import { GameConfig, loadGameConfig, saveGameConfig } from './GameConfig';
+import { useDisplayRemote } from './remote/useDisplayRemote';
+import { TransportFactory, getTransportFactory } from './remote/transportFactory';
+import {
+  clearRoom,
+  generateRoomCode,
+  loadAcceptedHostToken,
+  loadRoomCode,
+  saveAcceptedHostToken,
+  saveRoomCode
+} from './remote/roomCode';
 
 function loadTeams(): string[]{
   const ts = localStorage.getItem('teams');
@@ -24,9 +34,19 @@ interface AppState {
   config: GameConfig;
   initialCurrentTeam: number;
   initialNextTeam: number;
+  // The host room that is open right now: the lobby while on wizard step 3, or the
+  // game's room. It lives here, above both, so it stays open from lobby into game.
+  roomCode?: string;
+  // The host accepted for a resumed game's room.
+  resumeToken?: string | null;
 }
 
-function App() {
+function App(props: {
+  // How to open a host room. Defaults to the app's registered factory; null/absent
+  // means host mode isn't offered. Must keep its identity between renders.
+  createTransport?: TransportFactory | null
+}) {
+  const createTransport = props.createTransport !== undefined ? props.createTransport : getTransportFactory();
   const [state, setState] = useState<AppState>(() => ({
     view: 'menu',
     teams: loadTeams(),
@@ -34,31 +54,64 @@ function App() {
     initialCurrentTeam: 0,
     initialNextTeam: 1
   }));
+  const remote = useDisplayRemote(state.roomCode, createTransport, state.resumeToken);
+
+  // One code per wizard session: leaving step 3 and coming back reuses it.
+  const lobbyCode = useRef<string | null>(null);
+  const openLobby = useCallback(() => {
+    if (lobbyCode.current == null) lobbyCode.current = generateRoomCode();
+    const code = lobbyCode.current;
+    setState(s => s.view === 'newGame' ? {...s, roomCode: code, resumeToken: null} : s);
+  }, []);
+  // Ignored once the game has started: starting a game unmounts the wizard, and the
+  // room must carry on into the game rather than closing.
+  const closeLobby = useCallback(() => {
+    setState(s => s.view === 'newGame' ? {...s, roomCode: undefined} : s);
+  }, []);
+
   return (
     <div className="App">
       {
         state.view == 'game' ? <Game
           teams={state.teams}
           config={state.config}
-          backToMenu={() => setState({...state, view: 'menu'})}
+          backToMenu={() => setState({...state, view: 'menu', roomCode: undefined, resumeToken: undefined})}
           initialCurrentTeam={state.initialCurrentTeam}
           initialNextTeam={state.initialNextTeam}
+          remote={remote}
         ></Game> : state.view === 'newGame' ? <NewGameWizard
           initialConfig={state.config}
-          onCancel={() => setState({...state, view: 'menu'})}
-          onStart={(config, teams, initialCurrentTeam, initialNextTeam) => {
+          host={createTransport ? { remote, open: openLobby, close: closeLobby } : undefined}
+          onCancel={() => setState({...state, view: 'menu', roomCode: undefined})}
+          onStart={(config, teams, initialCurrentTeam, initialNextTeam, remoteCode) => {
             localStorage.setItem('teams', JSON.stringify(teams));
             localStorage.setItem('points', JSON.stringify([]));
             localStorage.setItem('done', JSON.stringify([]));
             saveGameConfig(config);
-            setState({view: 'game', teams, config, initialCurrentTeam, initialNextTeam});
+            // A new game gets a new room: forget the old one and whichever phone hosted it.
+            clearRoom();
+            const hosted = remoteCode != null && remote != null && remote.code === remoteCode;
+            if (hosted) {
+              // Remember the room and its host so Resume Game can reopen it for the same phone.
+              saveRoomCode(remoteCode);
+              const token = remote.getToken();
+              if (token != null) saveAcceptedHostToken(token);
+            }
+            lobbyCode.current = null;
+            setState({
+              view: 'game', teams, config, initialCurrentTeam, initialNextTeam,
+              roomCode: hosted ? remoteCode : undefined
+            });
           }}
         ></NewGameWizard> : <header className="App-flex-v App-header">
         <img src="/qqlogo.png"/>
         <a
           className="App-link"
           href="javascript:void(0);"
-          onClick={() => {setState({...state, view: 'newGame'})}}
+          onClick={() => {
+            lobbyCode.current = null;
+            setState({...state, view: 'newGame', roomCode: undefined});
+          }}
         >
           Setup New Game
         </a>
@@ -67,9 +120,16 @@ function App() {
           href="javascript:void(0);"
           onClick={() => {
             if (state.teams.length > 1) {
-              setState({...state, view: 'game'})}
+              // A game that was hosted from a phone reopens its room so the phone can rejoin.
+              const code = createTransport ? loadRoomCode() : null;
+              setState({
+                ...state,
+                view: 'game',
+                roomCode: code ?? undefined,
+                resumeToken: code != null ? loadAcceptedHostToken() : null
+              });
             }
-          }
+          }}
         >
           Resume Game
         </a>

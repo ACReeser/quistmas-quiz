@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './App.css';
 import QuestionSetPicker from './QuestionSetPicker';
 import Teams from './Teams';
+import HostLobby from './HostLobby';
+import type { DisplayRemote } from './remote/useDisplayRemote';
+import { buildSnapshot } from './remote/snapshot';
 import { FLOW_TYPES, GameConfig, GameFlowType } from './GameConfig';
 import { getQuestionSet } from './QuestionSets';
 
@@ -77,10 +80,20 @@ function GameConfigStep(props: {
   );
 }
 
+// Host mode, when the app offers it. `remote` is null until the room for step 3 is open;
+// `open` and `close` must keep their identity between renders.
+export interface WizardHost {
+  remote: DisplayRemote | null;
+  open: () => void;
+  close: () => void;
+}
+
 function NewGameWizard(props: {
   initialConfig: GameConfig;
-  onStart: (config: GameConfig, teams: string[], initialCurrentTeam: number, initialNextTeam: number) => void;
+  // remoteCode is only passed when a host's phone is connected at the start.
+  onStart: (config: GameConfig, teams: string[], initialCurrentTeam: number, initialNextTeam: number, remoteCode?: string) => void;
   onCancel: () => void;
+  host?: WizardHost;
 }) {
   const [step, setStep] = useState(0);
   const [questionSetId, setQuestionSetId] = useState<string | null>(props.initialConfig.questionSetId);
@@ -91,11 +104,45 @@ function NewGameWizard(props: {
 
   const canAdvance = step === 0 ? questionSetId != null : step === 1 ? teams.length >= 2 : true;
   const isLast = step === STEP_TITLES.length - 1;
+  const host = props.host;
+  const remote = host?.remote ?? null;
 
-  const begin = () => {
+  // The room is only open while the host step is showing.
+  const openHost = host?.open;
+  const closeHost = host?.close;
+  useEffect(() => {
+    if (!isLast || !openHost) return;
+    openHost();
+    return closeHost;
+  }, [isLast, openHost, closeHost]);
+
+  // Keep the phone's lobby view current as the choices change.
+  const sendSnapshot = remote?.sendSnapshot;
+  useEffect(() => {
+    if (!isLast || !sendSnapshot || questionSetId == null) return;
+    sendSnapshot(buildSnapshot({ status: 'lobby', teams, config: { questionSetId, flowType } }));
+  }, [isLast, sendSnapshot, teams, questionSetId, flowType]);
+
+  // withHost: hand the game to the connected phone. Otherwise play on this screen.
+  const begin = (withHost: boolean) => {
     if (questionSetId == null || teams.length < 2) return;
-    props.onStart({ questionSetId, flowType }, teams, firstTeam, nextTeam(firstTeam, teams));
+    const config = { questionSetId, flowType };
+    const next = nextTeam(firstTeam, teams);
+    if (withHost && remote && remote.isConnected()) {
+      props.onStart(config, teams, firstTeam, next, remote.code);
+    } else {
+      props.onStart(config, teams, firstTeam, next);
+    }
   };
+
+  // The phone can start the game too. It's connected by definition when it asks.
+  const beginRef = useRef(begin);
+  beginRef.current = begin;
+  const onStartGame = remote?.onStartGame;
+  useEffect(() => {
+    if (!isLast || !onStartGame) return;
+    return onStartGame(() => beginRef.current(true));
+  }, [isLast, onStartGame]);
 
   const summary =
     questionSetId != null ? `${getQuestionSet(questionSetId).title} · ${teams.length} teams` : '';
@@ -104,7 +151,7 @@ function NewGameWizard(props: {
     <div className="App-flex-v wizard">
       <img src="/qqlogo.png" className="logo-tiny" />
       <StepDots step={step} onJump={setStep} />
-      <h2 className="wizard-step-title">{STEP_TITLES[step]}</h2>
+      <h2 className="wizard-step-title">{step === 2 && host ? 'Game Flow & Host' : STEP_TITLES[step]}</h2>
       <div className="wizard-body">
         {step === 0 && <QuestionSetPicker selectedId={questionSetId} onSelect={setQuestionSetId} />}
         {step === 1 && (
@@ -118,16 +165,28 @@ function NewGameWizard(props: {
           />
         )}
         {step === 2 && <GameConfigStep flowType={flowType} onChange={setFlowType} summary={summary} />}
+        {step === 2 && host && (
+          <HostLobby
+            code={remote?.code ?? null}
+            status={remote?.hostStatus ?? 'waiting'}
+            error={remote?.error ?? null}
+          />
+        )}
       </div>
       <div className="App-flex-h wizard-footer">
         <button type="button" onClick={() => (step === 0 ? props.onCancel() : setStep(step - 1))}>
           {step === 0 ? 'Menu' : 'Back'}
         </button>
+        {isLast && host && (
+          <button type="button" disabled={!canAdvance} onClick={() => begin(false)}>
+            Play on this screen
+          </button>
+        )}
         <button
           type="button"
           className="wizard-primary"
           disabled={!canAdvance}
-          onClick={() => (isLast ? begin() : setStep(step + 1))}
+          onClick={() => (isLast ? begin(true) : setStep(step + 1))}
         >
           {isLast ? 'Begin Game' : 'Next'}
         </button>

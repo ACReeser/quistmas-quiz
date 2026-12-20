@@ -791,7 +791,11 @@ button.team-name-small{
 
 /* Portrait phones: ask for a rotation. Pure CSS, so the connection keeps running behind it. */
 .host-rotate-overlay { display: none; }
-@media (orientation: portrait) and (max-width: 600px) {
+/* The second query catches phones whose viewport is wider than 600px (for instance an
+   installed web app launched in "desktop site" mode, which lays out at ~980px): a touch
+   screen that is clearly taller than wide is a phone held upright. */
+@media (orientation: portrait) and (max-width: 600px),
+       (orientation: portrait) and (pointer: coarse) and (max-aspect-ratio: 9/14) {
   .host-view .host-rotate-overlay {
     position: absolute;
     top: 0;

@@ -2,6 +2,7 @@ import React from 'react';
 import './App.css';
 import SpecialTeamPicker from './SpecialTeamPicker';
 import SpecialCard from './SpecialCard';
+import QuestionText from './QuestionText';
 import { QuestionRow } from './QuestionSets';
 import { GameAction, QuestionFlowState } from './game/gameState';
 
@@ -46,8 +47,11 @@ function BuzzerQuestion(props: {
                 />
             ) : (
                 <>
-                    <div className={"question " + imageDetails.class} style={{ fontSize: row.size, backgroundImage: imageDetails.background }}>
-                        {showAnswer ? answerText : row.question}
+                    <QuestionText
+                        text={showAnswer ? answerText : row.question}
+                        className={imageDetails.class}
+                        backgroundImage={imageDetails.background}
+                    >
                         {showControls && showAnswer && row.special && winner !== null && (
                             <SpecialTeamPicker
                                 teams={teams}
@@ -58,7 +62,7 @@ function BuzzerQuestion(props: {
                                 onSelect={(team) => dispatch({ type: 'pickSpecialTeam', team })}
                             />
                         )}
-                    </div>
+                    </QuestionText>
                     <div className='App-flex-h' style={{alignItems: 'center', gap: '1em', flexWrap: 'wrap', justifyContent: 'center'}}>
                         {row.special && (
                             <span style={{

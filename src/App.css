@@ -124,14 +124,28 @@ table.jeopardy td{
   background-color: rgb(6,12,233);
   display: flex;
   flex-direction: column;
+  /* TVs overscan / bezels crop the edges: keep everything off them. */
+  box-sizing: border-box;
+  padding: 3vh 4vw;
   /* Crisp black drop shadow so white text stays legible on any background. */
   text-shadow: 2px 2px 0 #000;
 }
 .modal .question{
-  font-size: 25vh;
-  white-space: pre-wrap;
-  flex-grow: 1;
+  /* Sized by the layout (never by its text) so the text can be fitted into it. */
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 2vh 2vw;
   text-shadow: max(2px, 0.025em) max(2px, 0.025em) 0 #000;
+}
+/* The font-size is set by script (see fitText.ts) to the largest that fits this box. */
+.modal .question .question-text{
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  white-space: pre-wrap;
+  line-height: 1.2;
 }
 table.jeopardy th{
   text-shadow: 2px 2px 0 #000;

@@ -2,6 +2,7 @@ import React from 'react';
 import './App.css';
 import SpecialTeamPicker from './SpecialTeamPicker';
 import SpecialCard from './SpecialCard';
+import QuestionText from './QuestionText';
 import { QuestionRow } from './QuestionSets';
 import { GameAction, QuestionFlowState, activeScoopTeam, nextScoopTeam } from './game/gameState';
 
@@ -43,8 +44,11 @@ function Question(props: {
                 />
             ) : (
                 <>
-                    <div className={"question " + imageDetails.class} style={{ fontSize: row.size, backgroundImage: imageDetails.background }}>
-                        {showAnswer ? answerText : row.question}
+                    <QuestionText
+                        text={showAnswer ? answerText : row.question}
+                        className={imageDetails.class}
+                        backgroundImage={imageDetails.background}
+                    >
                         {showControls && showAnswer && row.special && scoopedBy !== null && (
                             <SpecialTeamPicker
                                 teams={teams}
@@ -55,7 +59,7 @@ function Question(props: {
                                 onSelect={(team) => dispatch({ type: 'pickSpecialTeam', team })}
                             />
                         )}
-                    </div>
+                    </QuestionText>
                     <div className='App-flex-h' style={{alignItems: 'center', gap: '1em'}}>
                         {row.special && (
                             <span style={{

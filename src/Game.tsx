@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import './App.css';
 import Question from './Question';
+import BuzzerQuestion from './BuzzerQuestion';
 import { Category, cloneCategories, getQuestionSet } from './QuestionSets';
 import { GameConfig } from './GameConfig';
 
@@ -141,7 +142,9 @@ function Game(props: {
     });
     return template
   });
-  const zoomQuestion = (catI: number, rowI: number) => {
+  // BuzzerQuestion ignores nextTeamTurn; both take the same props otherwise.
+  const QuestionComponent = props.config.flowType === 'buzzer' ? BuzzerQuestion : Question;
+  const zoomQuestion =(catI: number, rowI: number) => {
     return () => {
       const cat = state.categories[catI];
       if (cat){
@@ -205,16 +208,14 @@ function Game(props: {
         }
       </div>
       {
-        // Game flow seam: props.config.flowType selects how a question is played.
-        // TODO(buzzer): when flowType === 'buzzer', render the buzzer question
-        // component here instead. Until then every flow uses round robin <Question>.
+        // props.config.flowType selects how a question is played.
         state.currentQuestion != null ?
-        <Question
-          teams={props.teams} 
+        <QuestionComponent
+          teams={props.teams}
           teamScores={state.pointSum}
-          question={state.currentQuestion.question} 
-          size={state.currentQuestion.size} 
-          answer={state.currentQuestion.answer} 
+          question={state.currentQuestion.question}
+          size={state.currentQuestion.size}
+          answer={state.currentQuestion.answer}
           imgSrc={state.currentQuestion.imgSrc}
           currentTeamTurn={state.currentTeamTurn}
           nextTeamTurn={state.nextTeamTurn}
@@ -242,11 +243,16 @@ function Game(props: {
               }
               categories[state.currentQuestion.categoryI].rows[state.currentQuestion.rowI].points = null;
               localStorage.setItem('done', JSON.stringify(loadZeroedQuestions().concat([{cat: state.currentQuestion.categoryI, i: state.currentQuestion.rowI}])));
-              // Round robin turn order. TODO(buzzer): buzzer flow turn handling belongs here.
-              // Advance turn if a team was selected
               if (teamIndexForPoints > -1) {
-                newCurrent = state.nextTeamTurn;
-                newNext = (state.nextTeamTurn + 1) % props.teams.length;
+                if (props.config.flowType === 'buzzer') {
+                  // Buzzer: the team that answered correctly takes the flag.
+                  newCurrent = teamIndexForPoints;
+                  newNext = (teamIndexForPoints + 1) % props.teams.length;
+                } else {
+                  // Round robin: advance the turn if a team was selected
+                  newCurrent = state.nextTeamTurn;
+                  newNext = (state.nextTeamTurn + 1) % props.teams.length;
+                }
               }
             }
             setState({
@@ -258,7 +264,7 @@ function Game(props: {
               nextTeamTurn: newNext
             })
           }}
-        ></Question> : null
+        ></QuestionComponent> : null
       }
     </div>
   );

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useState } from 'react';
 import './App.css';
+import SpecialTeamPicker from './SpecialTeamPicker';
 
 function Question(props: {
     teams: string[],
@@ -167,48 +168,14 @@ function Question(props: {
                     <div className={"question " + imageDetails.class} style={{ fontSize: props.size, backgroundImage: imageDetails.background }}>
                         {showAnswer ? answerText : props.question}
                         {showAnswer && props.special && canShowAnswer && (
-                            <div style={{ 
-                                fontSize: '5vh', 
-                                marginTop: '4vh',
-                                display: 'flex', 
-                                flexDirection: 'column', 
-                                alignItems: 'center',
-                                gap: '2vh'
-                            }}>
-                                <span style={{ color: 'white', fontWeight: 'bold' }}>Pick other team:</span>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '1vh', alignItems: 'center' }}>
-                                    {props.teams.map((team, i) => {
-                                        if (i === scoopedBy) return null; // Can't pick the team that answered correctly
-                                        const currentScore = props.teamScores[i] || 0;
-                                        const newScore = Math.max(0, currentScore + (props.specialPoints || 0));
-                                        return (
-                                            <button
-                                                key={i}
-                                                onClick={() => setSelectedOtherTeam(i)}
-                                                style={{
-                                                    background: selectedOtherTeam === i ? 'gold' : '#444',
-                                                    color: selectedOtherTeam === i ? 'black' : 'white',
-                                                    fontWeight: 'bold',
-                                                    fontSize: '3.5vh',
-                                                    minWidth: '40vh',
-                                                    padding: '1vh 2vh',
-                                                    border: selectedOtherTeam === i ? '3px solid white' : 'none',
-                                                    borderRadius: '1vh',
-                                                    cursor: 'pointer',
-                                                    display: 'flex',
-                                                    flexDirection: 'column',
-                                                    alignItems: 'center'
-                                                }}
-                                            >
-                                                <div>{team}</div>
-                                                <div style={{ fontSize: '2.5vh', marginTop: '0.5vh' }}>
-                                                    {currentScore} → {newScore}
-                                                </div>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </div>
+                            <SpecialTeamPicker
+                                teams={props.teams}
+                                teamScores={props.teamScores}
+                                answeredBy={scoopedBy}
+                                specialPoints={props.specialPoints}
+                                selected={selectedOtherTeam}
+                                onSelect={setSelectedOtherTeam}
+                            />
                         )}
                     </div>
                     <div className='App-flex-h' style={{alignItems: 'center', gap: '1em'}}>

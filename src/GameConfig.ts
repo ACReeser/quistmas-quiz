@@ -18,15 +18,14 @@ export const FLOW_TYPES: FlowTypeInfo[] = [
   {
     id: 'roundRobin',
     label: 'Round Robin',
-    description: 'Teams take turns choosing a question. A wrong answer passes to a scoop team.',
+    description: 'For buzzer-free play. Questions go to teams in order; wrong answers goes to a random team.',
     available: true,
   },
   {
     id: 'buzzer',
     label: 'Buzzer',
-    description: 'Any team can buzz in to answer.',
-    // TODO(buzzer): set to true once the buzzer game flow is implemented.
-    available: false,
+    description: 'For groups with buzzers. All questions go to buzzer beaters.',
+    available: true,
   },
 ];
 

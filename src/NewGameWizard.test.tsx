@@ -66,13 +66,13 @@ test('walks all three steps and begins with the chosen config', () => {
 
   expect(screen.getByLabelText('Step 3 of 3')).toBeInTheDocument();
   const buzzer = screen.getByText('Buzzer').closest('[role="radio"]')!;
-  expect(buzzer).toHaveAttribute('aria-disabled', 'true');
+  expect(buzzer).not.toHaveAttribute('aria-disabled', 'true');
   fireEvent.click(buzzer);
-  expect(buzzer).toHaveAttribute('aria-checked', 'false');
+  expect(buzzer).toHaveAttribute('aria-checked', 'true');
 
   fireEvent.click(screen.getByText('Begin Game'));
   expect(onStart).toHaveBeenCalledWith(
-    { questionSetId: '2022-1', flowType: 'roundRobin' },
+    { questionSetId: '2022-1', flowType: 'buzzer' },
     ['Team 1', 'Team 2', 'Elves'],
     2,
     0

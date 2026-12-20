@@ -2,8 +2,21 @@ import React, { useEffect, useState } from 'react';
 import './App.css';
 import type { HostStatus } from './remote/displayHost';
 
+const isLoopback = (hostname: string) =>
+  hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '::1';
+
+// The address a phone should use to reach this page. Normally the page's own address. But a
+// TV page opened as localhost can't be reached that way from a phone, so in development the
+// dev server supplies the machine's LAN address (see vite.config.ts) and that is used instead.
+export function joinOrigin(
+  location: { hostname: string; origin: string } = window.location,
+  devLanOrigin: string | undefined = window.__DEV_LAN_ORIGIN__
+): string {
+  return devLanOrigin && isLoopback(location.hostname) ? devLanOrigin : location.origin;
+}
+
 // The address a phone opens to join this room (the QR code encodes the same thing).
-export function joinUrl(code: string, origin: string = window.location.origin): string {
+export function joinUrl(code: string, origin: string = joinOrigin()): string {
   return `${origin}/?join=${code}`;
 }
 

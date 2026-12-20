@@ -756,3 +756,10 @@ button.team-name-small{
   .host-rotate-icon { font-size: 4rem; }
   .host-rotate-sub { font-size: 1rem; font-weight: normal; opacity: 0.8; }
 }
+
+.host-lobby-qr {
+  width: clamp(120px, 26vh, 240px);
+  height: clamp(120px, 26vh, 240px);
+  border-radius: 8px;
+  background: white; /* the code needs a light quiet zone around it to scan */
+}

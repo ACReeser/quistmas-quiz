@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, act, cleanup, waitFor } from '@testing-library/react';
 import App from './App';
 import { getQuestionSet } from './QuestionSets';
 import { isValidRoomCode, loadAcceptedHostToken, loadRoomCode } from './remote/roomCode';
@@ -79,6 +79,17 @@ describe('wizard step 3', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Scan to host from your phone');
     expect(screen.getByText('Play on this screen')).toBeInTheDocument();
     expect(screen.getByText('Begin Game')).toBeInTheDocument();
+  });
+
+  test('shows a QR code for the join link until a host connects', async () => {
+    renderApp();
+    await toHostStep();
+    await waitFor(() => expect(screen.getByAltText(`QR code to join room ${roomCode()}`)).toBeInTheDocument());
+    const qr = screen.getByAltText(/QR code to join room/) as HTMLImageElement;
+    expect(qr.src.startsWith('data:image/svg+xml')).toBe(true);
+    expect(decodeURIComponent(qr.src)).toContain('<svg');
+    await connectedHost();
+    expect(screen.queryByAltText(/QR code to join room/)).not.toBeInTheDocument();
   });
 
   test('the room is only opened once step 3 is reached', async () => {

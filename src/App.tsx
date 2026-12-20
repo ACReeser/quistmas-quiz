@@ -1,10 +1,11 @@
 import React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import Game from './Game';
 import NewGameWizard from './NewGameWizard';
 import HostJoin from './HostJoin';
-import HostSession from './HostSession';
+// The host's phone screens aren't needed to play on one screen, so they load on demand.
+const HostSession = lazy(() => import('./HostSession'));
 import { GameConfig, loadGameConfig, saveGameConfig } from './GameConfig';
 import { useDisplayRemote } from './remote/useDisplayRemote';
 import { TransportFactory, getTransportFactory } from './remote/transportFactory';
@@ -104,12 +105,16 @@ function App(props: {
             saveLastJoinedCode(code);
             setState({...state, view: 'host', joinCode: code, hostCode: code});
           }}
-        ></HostJoin> : state.view === 'host' && createTransport && state.hostCode ? <HostSession
-          key={state.hostCode}
-          code={state.hostCode}
-          createTransport={createTransport}
-          onLeave={() => setState({...state, view: 'join', hostCode: undefined})}
-        ></HostSession> : state.view == 'game' ? <Game
+        ></HostJoin> : state.view === 'host' && createTransport && state.hostCode ? <Suspense
+          fallback={<div className="App-flex-v" role="status">Loading…</div>}
+        >
+          <HostSession
+            key={state.hostCode}
+            code={state.hostCode}
+            createTransport={createTransport}
+            onLeave={() => setState({...state, view: 'join', hostCode: undefined})}
+          ></HostSession>
+        </Suspense> : state.view == 'game' ? <Game
           teams={state.teams}
           config={state.config}
           backToMenu={() => setState({...state, view: 'menu', roomCode: undefined, resumeToken: undefined})}

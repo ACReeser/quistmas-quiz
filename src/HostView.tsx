@@ -193,13 +193,13 @@ function QuestionPanel(props: {
     : null;
 
   const send = (action: RemoteAction) => () => onAction(action);
-  const closeLabel = winner !== null ? 'Back to Board' : 'No winner · Back to Board';
+  const closeLabel = winner !== null ? 'Back to Board' : 'No Points - Back';
 
   return (
     <div className="host-question">
       <section className="host-qa" aria-label="Question and answer">
         <div className="host-qmeta">
-          {categoryName}{points !== null ? ` · ${points}` : ''}
+          {categoryName}{points !== null && <>{' · '}<span className="host-qpoints">{points}</span></>}
           {specialLabel && <span className={'host-badge host-badge-' + special!.toLowerCase()}>{specialLabel}</span>}
         </div>
         {question.imgSrc && <img className="host-qimg" src={question.imgSrc} alt="" />}
@@ -279,12 +279,14 @@ function QuestionPanel(props: {
           />
         )}
 
-        {flow.phase === 'asking' && (
-          <button type="button" className="host-action" onClick={send({ type: 'revealAnswer' })}>Reveal answer on TV</button>
-        )}
-        <button type="button" className="host-action host-action-primary" onClick={send({ type: 'closeQuestion' })}>
-          {closeLabel}
-        </button>
+        <div className="host-footer-buttons">
+          {flow.phase === 'asking' && (
+            <button type="button" className="host-action" onClick={send({ type: 'revealAnswer' })}>Reveal Answer</button>
+          )}
+          <button type="button" className="host-action host-action-primary" onClick={send({ type: 'closeQuestion' })}>
+            {closeLabel}
+          </button>
+        </div>
       </section>
     </div>
   );

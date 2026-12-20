@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 import HostView from './HostView';
 import HostJoin from './HostJoin';
@@ -170,8 +170,8 @@ describe('round robin question', () => {
     const { actions } = setup(snap(game));
     fireEvent.click(screen.getByText(/Correct/));
     fireEvent.click(screen.getByText(/Incorrect/));
-    fireEvent.click(screen.getByText('Reveal answer on TV'));
-    fireEvent.click(screen.getByText('No winner · Back to Board'));
+    fireEvent.click(screen.getByText('Reveal Answer'));
+    fireEvent.click(screen.getByText('No Points - Back'));
     expect(actions.map(a => a.type)).toEqual(['rrCorrect', 'rrIncorrect', 'revealAnswer', 'closeQuestion']);
   });
 
@@ -194,7 +194,7 @@ describe('round robin question', () => {
     const { actions } = setup(snap(answered));
     const points = game.categories[cell.catI].rows[cell.rowI].points;
     expect(screen.getByLabelText('Controls')).toHaveTextContent(`✅ Reds +${points}`);
-    expect(screen.queryByText('Reveal answer on TV')).not.toBeInTheDocument();
+    expect(screen.queryByText('Reveal Answer')).not.toBeInTheDocument();
     fireEvent.click(screen.getByText('Back to Board'));
     expect(actions).toEqual([{ type: 'closeQuestion' }]);
   });
@@ -204,7 +204,7 @@ describe('round robin question', () => {
     for (let i = 0; i < 3; i++) game = gameReducer(game, { type: 'rrIncorrect' }, rrConfig, teams);
     setup(snap(game));
     expect(screen.getByLabelText('Controls')).toHaveTextContent('Nobody scored');
-    expect(screen.getByText('No winner · Back to Board')).toBeInTheDocument();
+    expect(screen.getByText('No Points - Back')).toBeInTheDocument();
   });
 });
 
@@ -275,7 +275,7 @@ describe('buzzer question', () => {
   test('has no round robin buttons', () => {
     setup(snap(buzzer(), buzzerConfig));
     expect(screen.queryByText(/Correct/)).not.toBeInTheDocument();
-    expect(screen.getByText('Reveal answer on TV')).toBeInTheDocument();
+    expect(screen.getByText('Reveal Answer')).toBeInTheDocument();
   });
 });
 

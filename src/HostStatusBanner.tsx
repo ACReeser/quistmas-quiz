@@ -14,7 +14,7 @@ function HostStatusBanner(props: { code: string; status: HostStatus }) {
   }
   return (
     <div className="host-banner host-banner-chip" role="status">
-      {props.status === 'connected' ? '📱 Host connected' : `📱 Host: ${props.code} (waiting)`}
+      {props.status === 'connected' ? 'Host 📶' : `Host: ${props.code} (waiting)`}
     </div>
   );
 }

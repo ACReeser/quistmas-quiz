@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { render, screen, fireEvent, act, cleanup, waitFor } from '@testing-library/react';
 import App from './App';
 import { getQuestionSet } from './QuestionSets';
@@ -160,7 +160,7 @@ describe('wizard step 3', () => {
     phone.startGame();
     await settle();
     expect(screen.getAllByRole('columnheader').length).toBeGreaterThan(0);
-    expect(screen.getByText('📱 Host connected')).toBeInTheDocument();
+    expect(screen.getByText('Host 📶')).toBeInTheDocument();
     expect(phone.lastSnapshot?.status).toBe('playing');
   });
 
@@ -194,7 +194,7 @@ describe('starting the game', () => {
     fireEvent.click(screen.getByText('Begin Game'));
     await settle();
 
-    expect(screen.getByText('📱 Host connected')).toBeInTheDocument();
+    expect(screen.getByText('Host 📶')).toBeInTheDocument();
     expect(loadRoomCode()).toBe(code);
     expect(loadAcceptedHostToken()).toBe('tok-1');
     expect(phone.lastSnapshot?.status).toBe('playing');
@@ -380,7 +380,7 @@ describe('host disconnects', () => {
     back.hello('tok-1');
     await settle();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.getByText('📱 Host connected')).toBeInTheDocument();
+    expect(screen.getByText('Host 📶')).toBeInTheDocument();
     expect(back.lastSnapshot?.question?.flow.categoryI).toBe(0);
     expect(screen.queryByText('Correct ✅')).not.toBeInTheDocument();
   });
@@ -431,7 +431,7 @@ describe('leaving and resuming', () => {
     fireEvent.click(screen.getByText('Resume Game'));
     await settle();
 
-    expect(screen.getByText(`📱 Host: ${code} (waiting)`)).toBeInTheDocument();
+    expect(screen.getByText(`Host: ${code} (waiting)`)).toBeInTheDocument();
     expect(screen.getByText('100 points')).toBeInTheDocument(); // progress kept
     fireEvent.click(document.querySelectorAll('td')[1]); // controls are on while waiting
     expect(modal()).not.toBeNull();
@@ -440,12 +440,12 @@ describe('leaving and resuming', () => {
     stranger.hello('tok-9');
     await settle();
     expect(stranger.of('rejected')).toHaveLength(1);
-    expect(screen.queryByText('📱 Host connected')).not.toBeInTheDocument();
+    expect(screen.queryByText('Host 📶')).not.toBeInTheDocument();
 
     const returning = net.phone(code, 'returning');
     returning.hello('tok-1');
     await settle();
-    expect(screen.getByText('📱 Host connected')).toBeInTheDocument();
+    expect(screen.getByText('Host 📶')).toBeInTheDocument();
     expect(returning.lastSnapshot?.status).toBe('playing');
     expect(returning.lastSnapshot?.scores).toEqual([100, 0]);
   });

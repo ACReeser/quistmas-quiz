@@ -1,106 +1,103 @@
 import React from 'react';
-import { useState } from 'react';
 import './App.css';
 import SpecialTeamPicker from './SpecialTeamPicker';
+import SpecialCard from './SpecialCard';
+import { QuestionRow } from './QuestionSets';
+import { GameAction, QuestionFlowState } from './game/gameState';
 
 // Buzzer-mode question: any team may buzz in. The host (who runs the physical buzzers)
-// clicks the team that answered correctly, or marks teams wrong to remind everyone
+// awards the team that answered correctly, or marks teams wrong to remind everyone
 // they are locked out. No points are deducted for a wrong buzz.
+// Purely presentational: all state lives in `flow` and every button dispatches a GameAction.
+// With showControls=false (a remote host is driving) the teams are shown but not clickable.
 function BuzzerQuestion(props: {
+    flow: QuestionFlowState,
     teams: string[],
     teamScores: number[],
-    question: string,
-    size: string,
-    answer: string,
-    imgSrc?: string,
-    close: (teamIndexForPoints: number, otherTeamIndex?: number) => void,
+    row: QuestionRow,
     currentTeamTurn: number,
-    nextTeamTurn?: number, // accepted so Game can render either mode with the same props; unused here
-    special?: 'NAUGHTY' | 'NICE',
-    specialPoints?: number
+    dispatch: (action: GameAction) => void,
+    showControls: boolean
 }) {
-    const [showSpecialCard, setShowSpecialCard] = useState(props.special != null);
-    const [showAnswer, setShowAnswer] = useState(false);
-    const [winner, setWinner] = useState<number | null>(null);
-    const [wrongTeams, setWrongTeams] = useState<number[]>([]);
-    const [selectedOtherTeam, setSelectedOtherTeam] = useState<number | null>(null);
+    const { flow, teams, row, dispatch, showControls } = props;
+    const showAnswer = flow.phase === 'answer';
+    const { winner, wrongTeams } = flow.buzzer;
 
     const imageDetails = {
-        background: props.imgSrc != null ? `url(${props.imgSrc})` : '',
-        class: props.imgSrc != null ? 'is-image' : '',
+        background: row.imgSrc != null ? `url(${row.imgSrc})` : '',
+        class: row.imgSrc != null ? 'is-image' : '',
     };
-    const answerText = props.imgSrc != null ? props.answer : 'A: ' + props.answer;
+    const answerText = row.imgSrc != null ? row.answer : 'A: ' + row.answer;
     const teamLabelStyle = { color: 'white', fontWeight: 'bold' };
-
-    function awardTo(i: number) {
-        setWinner(i);
-        setShowAnswer(true);
-        // The winner can't also be the "other team" for a naughty/nice square.
-        if (selectedOtherTeam === i) setSelectedOtherTeam(null);
-    }
-
-    function toggleWrong(i: number) {
-        setWrongTeams(prev => prev.includes(i) ? prev.filter(t => t !== i) : [...prev, i]);
-    }
-
-    function handleBackToBoard() {
-        props.close(winner ?? -1, selectedOtherTeam ?? undefined);
-    }
 
     const statusLabel = !showAnswer
         ? 'Buzz in!'
         : winner !== null
-            ? `Answered by: ${props.teams[winner]}`
+            ? `Answered by: ${teams[winner]}`
             : 'No points';
 
     return (
         <div className="modal">
-            {showSpecialCard ? (
-                <div
-                    className={"special-card special-card-" + props.special?.toLowerCase()}
-                    onClick={() => setShowSpecialCard(false)}
-                >
-                    <div className="special-card-text">{props.special}</div>
-                </div>
+            {flow.phase === 'special' ? (
+                <SpecialCard
+                    special={row.special}
+                    interactive={showControls}
+                    onDismiss={() => dispatch({ type: 'dismissSpecial' })}
+                />
             ) : (
                 <>
-                    <div className={"question " + imageDetails.class} style={{ fontSize: props.size, backgroundImage: imageDetails.background }}>
-                        {showAnswer ? answerText : props.question}
-                        {showAnswer && props.special && winner !== null && (
+                    <div className={"question " + imageDetails.class} style={{ fontSize: row.size, backgroundImage: imageDetails.background }}>
+                        {showAnswer ? answerText : row.question}
+                        {showControls && showAnswer && row.special && winner !== null && (
                             <SpecialTeamPicker
-                                teams={props.teams}
+                                teams={teams}
                                 teamScores={props.teamScores}
                                 answeredBy={winner}
-                                specialPoints={props.specialPoints}
-                                selected={selectedOtherTeam}
-                                onSelect={setSelectedOtherTeam}
+                                specialPoints={row.specialPoints}
+                                selected={flow.specialOtherTeam}
+                                onSelect={(team) => dispatch({ type: 'pickSpecialTeam', team })}
                             />
                         )}
                     </div>
                     <div className='App-flex-h' style={{alignItems: 'center', gap: '1em', flexWrap: 'wrap', justifyContent: 'center'}}>
-                        {props.special && (
+                        {row.special && (
                             <span style={{
                                 ...teamLabelStyle,
                                 fontSize: '1.2em',
                                 margin: '0 1em',
                                 padding: '0.3em 0.8em',
                                 borderRadius: '0.3em',
-                                background: props.special === 'NAUGHTY' ? 'crimson' : 'green'
+                                background: row.special === 'NAUGHTY' ? 'crimson' : 'green'
                             }}>
-                                {props.special} ({props.specialPoints != null && props.specialPoints > 0 ? '+' : ''}{props.specialPoints})
+                                {row.special} ({row.specialPoints != null && row.specialPoints > 0 ? '+' : ''}{row.specialPoints})
                             </span>
                         )}
                         <span style={{ ...teamLabelStyle, fontSize: '1.2em', margin: '0 1em' }}>
                             {statusLabel}
                         </span>
-                        {props.teams.map((team, i) => {
+                        {teams.map((team, i) => {
                             const isWinner = winner === i;
                             const isWrong = wrongTeams.includes(i);
+                            const teamLabel = team + (props.currentTeamTurn === i ? ' 🏁' : '');
+                            if (!showControls) {
+                                // Display only: show who is locked out / who won.
+                                return (
+                                    <span key={i} style={{
+                                        ...teamLabelStyle,
+                                        padding: '0.3em 0.8em',
+                                        borderRadius: '0.3em',
+                                        background: isWinner ? 'green' : isWrong ? 'crimson' : '#222',
+                                        textDecoration: isWrong && !isWinner ? 'line-through' : 'none'
+                                    }}>
+                                        {teamLabel}
+                                    </span>
+                                );
+                            }
                             return (
                                 <span key={i} style={{ display: 'inline-flex', alignItems: 'center' }}>
                                     <button
                                         aria-label={`Award ${team}`}
-                                        onClick={() => awardTo(i)}
+                                        onClick={() => dispatch({ type: 'buzzAward', team: i })}
                                         style={{
                                             background: isWinner ? 'green' : '#222',
                                             color: 'white',
@@ -111,12 +108,12 @@ function BuzzerQuestion(props: {
                                             cursor: 'pointer'
                                         }}
                                     >
-                                        {team}{props.currentTeamTurn === i ? ' 🏁' : ''}
+                                        {teamLabel}
                                     </button>
                                     <button
                                         aria-label={`Mark ${team} wrong`}
                                         aria-pressed={isWrong}
-                                        onClick={() => toggleWrong(i)}
+                                        onClick={() => dispatch({ type: 'buzzToggleWrong', team: i })}
                                         style={{
                                             background: isWrong ? 'crimson' : '#444',
                                             color: 'white',
@@ -130,18 +127,18 @@ function BuzzerQuestion(props: {
                                 </span>
                             );
                         })}
-                        {!showAnswer && (
+                        {showControls && !showAnswer && (
                             <button
                                 style={{ background: '#222', color: 'white', fontWeight: 'bold', minWidth: 120 }}
-                                onClick={() => setShowAnswer(true)}
+                                onClick={() => dispatch({ type: 'revealAnswer' })}
                             >
                                 Answer
                             </button>
                         )}
-                        {showAnswer && (
+                        {showControls && showAnswer && (
                             <button
                                 style={{ background: '#222', color: 'white', fontWeight: 'bold', minWidth: 140, marginLeft: 16 }}
-                                onClick={handleBackToBoard}
+                                onClick={() => dispatch({ type: 'closeQuestion' })}
                             >
                                 Back to Board
                             </button>

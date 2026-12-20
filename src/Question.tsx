@@ -1,238 +1,116 @@
 import React from 'react';
-import { useState } from 'react';
 import './App.css';
 import SpecialTeamPicker from './SpecialTeamPicker';
+import SpecialCard from './SpecialCard';
+import { QuestionRow } from './QuestionSets';
+import { GameAction, QuestionFlowState, activeScoopTeam, nextScoopTeam } from './game/gameState';
 
+// Round robin question. Purely presentational: all state lives in `flow` and every
+// button dispatches a GameAction. With showControls=false (a remote host is driving)
+// only the question, special card, status labels and scores are shown.
 function Question(props: {
+    flow: QuestionFlowState,
     teams: string[],
     teamScores: number[],
-    question: string,
-    size: string,
-    answer: string,
-    imgSrc?: string,
-    close: (teamIndexForPoints: number, otherTeamIndex?: number) => void,
+    row: QuestionRow,
     currentTeamTurn: number,
-    nextTeamTurn: number,
-    special?: 'NAUGHTY' | 'NICE',
-    specialPoints?: number
+    dispatch: (action: GameAction) => void,
+    showControls: boolean
 }) {
-    // Helper to get the scoop order, starting from a random team (not the current team)
-    // ENSURES NO DUPLICATE SCOOPS: This creates a randomized array of all team indices
-    // EXCEPT the current team. Each team appears exactly once in this array.
-    function getRandomScoopOrder() {
-        const n = props.teams.length;
-        // Filter out the current team - they already had their chance
-        const others = Array.from({length: n}, (_, i) => i).filter(i => i !== props.currentTeamTurn);
-        // Shuffle using Fisher-Yates algorithm
-        for (let i = others.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [others[i], others[j]] = [others[j], others[i]];
-        }
-        return others;
-    }
-
-    const [showSpecialCard, setShowSpecialCard] = useState(props.special != null);
-    const [showAnswer, setShowAnswer] = useState(false);
-    const [canShowAnswer, setCanShowAnswer] = useState(false);
-    const [selectedOtherTeam, setSelectedOtherTeam] = useState<number|null>(null);
-    // Initialize scoop order once at component mount - teams will be visited sequentially
-    // from this randomized list, ensuring each team gets at most ONE scoop attempt per question
-    const [initialScoopOrder] = useState<number[]>(getRandomScoopOrder());
-    const [scoopState, setScoopState] = useState<{
-        active: boolean,
-        scoopTeam: number|null,
-        alreadyTried: number[],
-        scoopOrder: number[]
-    }>({ active: false, scoopTeam: null, alreadyTried: [], scoopOrder: [] });
-    const [scoopedBy, setScoopedBy] = useState<number|null>(null);
+    const { flow, teams, row, dispatch, showControls } = props;
+    const showAnswer = flow.phase === 'answer';
+    const scoopedBy = flow.rr.scoopedBy;
 
     const imageDetails = {
-        background: props.imgSrc != null ? `url(${props.imgSrc})` : '',
-        class: props.imgSrc != null ? 'is-image' : '',
+        background: row.imgSrc != null ? `url(${row.imgSrc})` : '',
+        class: row.imgSrc != null ? 'is-image' : '',
     };
-    const answerText = props.imgSrc != null ? props.answer : 'A: ' + props.answer;
+    const answerText = row.imgSrc != null ? row.answer : 'A: ' + row.answer;
     const teamLabelStyle = { color: 'white', fontWeight: 'bold' };
 
-    // Determine which team is currently "active" for answering
-    let activeTeamIndex = scoopState.active && scoopState.scoopTeam !== null ? scoopState.scoopTeam : props.currentTeamTurn;
-    let activeTeam = props.teams[activeTeamIndex] || '';
-
-    // Determine the next scoop team (for display)
-    let nextScoopTeam = '';
-    if (scoopState.active && scoopState.scoopOrder.length > 1) {
-        nextScoopTeam = props.teams[scoopState.scoopOrder[1]] || '';
-    } else if (!scoopState.active && initialScoopOrder.length > 0) {
-        nextScoopTeam = props.teams[initialScoopOrder[0]] || '';
-    }
-
-    // Handler for "Correct" button
-    function handleCorrect() {
-        if (showAnswer) return;
-        setCanShowAnswer(true);
-        setShowAnswer(true);
-        // If in scoop mode, record who scooped
-        if (scoopState.active && scoopState.scoopTeam !== null) {
-            setScoopedBy(scoopState.scoopTeam); // scoop team answered
-        } else {
-            setScoopedBy(props.currentTeamTurn); // original team answered
-        }
-        setScoopState({ active: false, scoopTeam: null, alreadyTried: [], scoopOrder: [] });
-    }
-
-    // Handler for "Incorrect" button
-    function handleIncorrect() {
-        if (showAnswer) return;
-        // If not in scoop mode, start scoop mode
-        if (!scoopState.active) {
-            if (initialScoopOrder.length === 0) {
-                // No one left to scoop, show the answer and allow Back to Board
-                setCanShowAnswer(true);
-                setShowAnswer(true);
-                setScoopState({ active: false, scoopTeam: null, alreadyTried: [], scoopOrder: [] });
-                return;
-            }
-            setScoopState({
-                active: true,
-                scoopTeam: initialScoopOrder[0],
-                alreadyTried: [props.currentTeamTurn],
-                scoopOrder: initialScoopOrder
-            });
-        } else {
-            // In scoop mode, move to next scoop team
-            // NO DUPLICATE SCOOPS: We slice off the first team from scoopOrder each time,
-            // moving sequentially through the pre-randomized list without repetition
-            const { scoopOrder, alreadyTried } = scoopState;
-            const newAlreadyTried = [...alreadyTried, scoopOrder[0]];
-            const newOrder = scoopOrder.slice(1); // Remove current team, move to next
-            if (newOrder.length === 0) {
-                // No more teams left to scoop, show the answer and allow Back to Board
-                setCanShowAnswer(true);
-                setShowAnswer(true);
-                setScoopState({ active: false, scoopTeam: null, alreadyTried: [], scoopOrder: [] });
-            } else {
-                setScoopState({
-                    active: true,
-                    scoopTeam: newOrder[0],
-                    alreadyTried: newAlreadyTried,
-                    scoopOrder: newOrder
-                });
-            }
-        }
-    }
-
-    // Handler for "Show Answer" button
-    function handleShowAnswer() {
-        setShowAnswer(true);
-                    // Team label for display
-                    let teamLabel = '';
-                    if (!showAnswer) {
-                        teamLabel = activeTeam;
-                    } else {
-                        // In show answer mode
-                        if (scoopState.alreadyTried.length > 0 && scoopState.alreadyTried.length === props.teams.length - 1 && scoopState.scoopTeam !== null) {
-                            // All other teams tried, last team scooped
-                            teamLabel = `Scooped by: ${activeTeam}`;
-                        } else if (scoopState.scoopTeam !== null) {
-                            // If scoop mode was active and a team answered
-                            teamLabel = `Scooped by: ${activeTeam}`;
-                        } else {
-                            // Regular answer
-                            teamLabel = `Answered by: ${activeTeam}`;
-                        }
-                    }
-    }
-
-    // Handler for "Back to Board" button
-    function handleBackToBoard() {
-        // If answer was correct, award points to whoever answered (tracked by scoopedBy)
-        if (canShowAnswer && scoopedBy !== null) {
-            // Award points to the team that got it correct (stored in scoopedBy)
-            props.close(scoopedBy, selectedOtherTeam ?? undefined);
-        } else {
-            // If answer was not correct or no one answered, treat as all wrong
-            props.close(-1);
-        }
-    }
+    // Team currently "active" for answering
+    const activeTeam = teams[activeScoopTeam(flow, props.currentTeamTurn)] || '';
+    const nextScoopIndex = nextScoopTeam(flow);
+    const nextScoop = nextScoopIndex != null ? teams[nextScoopIndex] || '' : '';
 
     return (
         <div className="modal">
-            {showSpecialCard ? (
-                <div 
-                    className={"special-card special-card-" + props.special?.toLowerCase()}
-                    onClick={() => setShowSpecialCard(false)}
-                >
-                    <div className="special-card-text">{props.special}</div>
-                </div>
+            {flow.phase === 'special' ? (
+                <SpecialCard
+                    special={row.special}
+                    interactive={showControls}
+                    onDismiss={() => dispatch({ type: 'dismissSpecial' })}
+                />
             ) : (
                 <>
-                    <div className={"question " + imageDetails.class} style={{ fontSize: props.size, backgroundImage: imageDetails.background }}>
-                        {showAnswer ? answerText : props.question}
-                        {showAnswer && props.special && canShowAnswer && (
+                    <div className={"question " + imageDetails.class} style={{ fontSize: row.size, backgroundImage: imageDetails.background }}>
+                        {showAnswer ? answerText : row.question}
+                        {showControls && showAnswer && row.special && scoopedBy !== null && (
                             <SpecialTeamPicker
-                                teams={props.teams}
+                                teams={teams}
                                 teamScores={props.teamScores}
                                 answeredBy={scoopedBy}
-                                specialPoints={props.specialPoints}
-                                selected={selectedOtherTeam}
-                                onSelect={setSelectedOtherTeam}
+                                specialPoints={row.specialPoints}
+                                selected={flow.specialOtherTeam}
+                                onSelect={(team) => dispatch({ type: 'pickSpecialTeam', team })}
                             />
                         )}
                     </div>
                     <div className='App-flex-h' style={{alignItems: 'center', gap: '1em'}}>
-                        {props.special && (
-                            <span style={{ 
-                                ...teamLabelStyle, 
-                                fontSize: '1.2em', 
+                        {row.special && (
+                            <span style={{
+                                ...teamLabelStyle,
+                                fontSize: '1.2em',
                                 margin: '0 1em',
                                 padding: '0.3em 0.8em',
                                 borderRadius: '0.3em',
-                                background: props.special === 'NAUGHTY' ? 'crimson' : 'green'
+                                background: row.special === 'NAUGHTY' ? 'crimson' : 'green'
                             }}>
-                                {props.special} ({props.specialPoints != null && props.specialPoints > 0 ? '+' : ''}{props.specialPoints})
+                                {row.special} ({row.specialPoints != null && row.specialPoints > 0 ? '+' : ''}{row.specialPoints})
                             </span>
                         )}
                         <span style={{ ...teamLabelStyle, fontSize: '1.2em', margin: '0 1em' }}>
                     {!showAnswer
                         ? 'Up: ' + activeTeam
-                        : (canShowAnswer && scoopedBy === null)
+                        : (scoopedBy === null)
                             ? 'No points'
                             : (scoopedBy === props.currentTeamTurn)
-                                ? `Answered by: ${props.teams[props.currentTeamTurn]}`
-                                : (scoopedBy !== null)
-                                    ? `Scooped by: ${props.teams[scoopedBy]}`
-                                    : 'No points'
+                                ? `Answered by: ${teams[props.currentTeamTurn]}`
+                                : `Scooped by: ${teams[scoopedBy]}`
                     }
                         </span>
+                {showControls && (<>
                 <button
                     style={{ background: 'green', color: 'white', fontWeight: 'bold', minWidth: 100, marginRight: 8, opacity: !showAnswer ? 1 : 0.5, cursor: !showAnswer ? 'pointer' : 'not-allowed' }}
-                    onClick={handleCorrect}
+                    onClick={() => dispatch({ type: 'rrCorrect' })}
                     disabled={showAnswer}
                 >
                     Correct ✅
                 </button>
                 <button
                     style={{ background: 'crimson', color: 'white', fontWeight: 'bold', minWidth: 100, marginRight: 16, opacity: !showAnswer ? 1 : 0.5, cursor: !showAnswer ? 'pointer' : 'not-allowed' }}
-                    onClick={handleIncorrect}
+                    onClick={() => dispatch({ type: 'rrIncorrect' })}
                     disabled={showAnswer}
                 >
                     Incorrect ❌
                 </button>
-                {nextScoopTeam && !showAnswer && (
+                </>)}
+                {nextScoop && !showAnswer && (
                     <span style={{ ...teamLabelStyle, fontSize: '1em', marginLeft: 8 }}>
-                        Scoop: {nextScoopTeam}
+                        Scoop: {nextScoop}
                     </span>
                 )}
-                {!showAnswer && (<button
+                {showControls && !showAnswer && (<button
                     style={{ background: '#222', color: 'white', fontWeight: 'bold', minWidth: 120 }}
-                    onClick={handleShowAnswer}
+                    onClick={() => dispatch({ type: 'revealAnswer' })}
                 >
                     Answer
                 </button>
                 )}
-                {showAnswer && (
+                {showControls && showAnswer && (
                     <button
                         style={{ background: '#222', color: 'white', fontWeight: 'bold', minWidth: 140, marginLeft: 16 }}
-                        onClick={handleBackToBoard}
+                        onClick={() => dispatch({ type: 'closeQuestion' })}
                     >
                         Back to Board
                     </button>

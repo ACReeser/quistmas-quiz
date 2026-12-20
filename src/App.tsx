@@ -1,8 +1,10 @@
 import React from 'react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import Game from './Game';
 import NewGameWizard from './NewGameWizard';
+import HostJoin from './HostJoin';
+import HostSession from './HostSession';
 import { GameConfig, loadGameConfig, saveGameConfig } from './GameConfig';
 import { useDisplayRemote } from './remote/useDisplayRemote';
 import { TransportFactory, getTransportFactory } from './remote/transportFactory';
@@ -10,8 +12,11 @@ import {
   clearRoom,
   generateRoomCode,
   loadAcceptedHostToken,
+  loadLastJoinedCode,
   loadRoomCode,
+  readJoinParam,
   saveAcceptedHostToken,
+  saveLastJoinedCode,
   saveRoomCode
 } from './remote/roomCode';
 
@@ -29,7 +34,13 @@ function loadTeams(): string[]{
 }
 
 interface AppState {
-  view: 'menu' | 'newGame' | 'game';
+  // 'join' and 'host' are this device acting as a host's phone: entering the room code,
+  // then controlling the game. They never mix with the TV views.
+  view: 'menu' | 'newGame' | 'game' | 'join' | 'host';
+  // The code typed on the join screen, prefilled from ?join=CODE or the last visit.
+  joinCode?: string;
+  // The room the phone is hosting.
+  hostCode?: string;
   teams: string[];
   config: GameConfig;
   initialCurrentTeam: number;
@@ -47,13 +58,27 @@ function App(props: {
   createTransport?: TransportFactory | null
 }) {
   const createTransport = props.createTransport !== undefined ? props.createTransport : getTransportFactory();
-  const [state, setState] = useState<AppState>(() => ({
-    view: 'menu',
-    teams: loadTeams(),
-    config: loadGameConfig(),
-    initialCurrentTeam: 0,
-    initialNextTeam: 1
-  }));
+  const [state, setState] = useState<AppState>(() => {
+    // A QR code opens /?join=CODE: go straight to the join screen with the code filled in.
+    // (Not auto-connecting: opening a link shouldn't take the host seat by itself. The URL is
+    // tidied in an effect, because this initializer runs twice under StrictMode.)
+    const joinParam = createTransport ? readJoinParam(window.location.search) : null;
+    return {
+      view: joinParam != null ? 'join' : 'menu',
+      joinCode: joinParam ?? undefined,
+      teams: loadTeams(),
+      config: loadGameConfig(),
+      initialCurrentTeam: 0,
+      initialNextTeam: 1
+    };
+  });
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('join')) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('join');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    }
+  }, []);
   const remote = useDisplayRemote(state.roomCode, createTransport, state.resumeToken);
 
   // One code per wizard session: leaving step 3 and coming back reuses it.
@@ -72,7 +97,19 @@ function App(props: {
   return (
     <div className="App">
       {
-        state.view == 'game' ? <Game
+        state.view === 'join' && createTransport ? <HostJoin
+          initialCode={state.joinCode ?? loadLastJoinedCode() ?? undefined}
+          onBack={() => setState({...state, view: 'menu', joinCode: undefined})}
+          onConnect={code => {
+            saveLastJoinedCode(code);
+            setState({...state, view: 'host', joinCode: code, hostCode: code});
+          }}
+        ></HostJoin> : state.view === 'host' && createTransport && state.hostCode ? <HostSession
+          key={state.hostCode}
+          code={state.hostCode}
+          createTransport={createTransport}
+          onLeave={() => setState({...state, view: 'join', hostCode: undefined})}
+        ></HostSession> : state.view == 'game' ? <Game
           teams={state.teams}
           config={state.config}
           backToMenu={() => setState({...state, view: 'menu', roomCode: undefined, resumeToken: undefined})}
@@ -133,6 +170,15 @@ function App(props: {
         >
           Resume Game
         </a>
+        {createTransport && (
+          <a
+            className="App-link"
+            href="javascript:void(0);"
+            onClick={() => setState({...state, view: 'join', hostCode: undefined})}
+          >
+            Join as Host
+          </a>
+        )}
       </header>
       }
     </div>

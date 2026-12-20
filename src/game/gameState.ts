@@ -158,7 +158,7 @@ export function nextScoopTeam(flow: QuestionFlowState): number | undefined {
 }
 
 // The team that earned the points for this question so far, in either flow.
-export function questionWinner(flow: QuestionFlowState, config: GameConfig): number | null {
+export function questionWinner(flow: QuestionFlowState, config: Pick<GameConfig, 'flowType'>): number | null {
   return config.flowType === 'buzzer' ? flow.buzzer.winner : flow.rr.scoopedBy;
 }
 

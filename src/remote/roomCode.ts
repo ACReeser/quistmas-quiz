@@ -84,6 +84,25 @@ export function clearRoom(): void {
   localStorage.removeItem(ROOM_HOST_TOKEN_KEY);
 }
 
+// ---- Phone side: reading the code from a join link, and remembering the last one ----
+
+// `?join=CODE` (what the QR code opens). Returns null when the param is absent; otherwise
+// the normalized text, which may still be invalid (the join screen shows it for fixing).
+export function readJoinParam(search: string): string | null {
+  const raw = new URLSearchParams(search).get('join');
+  return raw == null ? null : normalizeRoomCode(raw).slice(0, ROOM_CODE_LENGTH);
+}
+
+const LAST_JOINED_KEY = 'lastHostCode';
+
+export function loadLastJoinedCode(): string | null {
+  return parseRoomCode(localStorage.getItem(LAST_JOINED_KEY));
+}
+
+export function saveLastJoinedCode(code: string): void {
+  localStorage.setItem(LAST_JOINED_KEY, code);
+}
+
 // ---- Phone side storage: one token per room code ----
 const hostTokenKey = (code: string) => `hostToken:${code}`;
 

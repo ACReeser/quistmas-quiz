@@ -446,3 +446,313 @@ button.team-name-small{
   font-size: clamp(1rem, 3vmin, 1.8rem);
   padding: 8px 12px;
 }
+
+/* Host phone: join screen */
+.host-join {
+  box-sizing: border-box;
+  padding: 16px;
+  gap: 12px;
+  text-align: center;
+}
+.host-join-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 5vmin, 2.2rem);
+}
+.host-join-label {
+  font-size: 1.1rem;
+}
+.App .host-join-input {
+  width: 6.5em;
+  font-size: clamp(2.2rem, 12vmin, 4rem);
+  font-weight: bold;
+  letter-spacing: 0.25em;
+  padding: 0.1em 0 0.1em 0.25em; /* left padding balances the trailing letter-spacing */
+  text-align: center;
+  text-transform: uppercase;
+  border: 3px solid white;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35);
+  color: gold;
+}
+.host-join-hint {
+  max-width: 28em;
+  font-size: 1rem;
+  opacity: 0.85;
+}
+.App button.host-link-button {
+  background: none;
+  border: none;
+  color: #61dafb;
+  font-size: 1.1rem;
+  text-decoration: underline;
+  min-height: 44px;
+}
+
+/* Host phone: the game view. Sized for a short, wide (landscape) screen. */
+.host-view, .host-offline {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.host-view {
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  background: #0b1020;
+  color: white;
+  text-align: left;
+  font-size: 16px;
+}
+.host-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.08);
+  min-height: 40px;
+}
+.host-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.host-dot-on { background: #3ddc84; }
+.host-dot-off { background: #ffb020; animation: host-blink 1s infinite; }
+@keyframes host-blink { 50% { opacity: 0.3; } }
+.host-code {
+  flex: none;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  color: gold;
+}
+.host-scores {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+}
+.host-score {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+.host-score-flag { background: rgba(255, 215, 0, 0.3); }
+.App .host-small-button {
+  flex: none;
+  font-size: 0.8rem;
+  margin: 0;
+  padding: 4px 8px;
+  min-height: 32px;
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+.host-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.host-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px;
+  text-align: center;
+}
+.host-big { font-size: 1.5rem; font-weight: bold; }
+.host-hint { opacity: 0.75; font-size: 0.9rem; }
+.host-lobby-info { opacity: 0.9; }
+
+/* Buttons in the host view: big tap targets, and clear of the TV's green button style. */
+.App .host-action {
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin: 0;
+  padding: 8px 12px;
+  min-height: 48px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 10px;
+  background: #2a3358;
+  color: white;
+  cursor: pointer;
+}
+.App .host-action-primary { background: gold; color: #222; border-color: gold; }
+.App .host-action-win { background: #1b8a3a; border-color: #3ddc84; }
+.App .host-action-bad { background: #b0203a; border-color: #ff6b81; }
+.App .host-action:disabled { opacity: 0.5; }
+
+/* Board: categories across, five rows down, filling the space. */
+.host-board-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+.host-board {
+  flex: 1;
+  display: grid;
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 4px;
+  padding: 6px 8px;
+  min-height: 0;
+}
+.host-board-head {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: capitalize;
+  padding: 2px;
+}
+.App .host-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  background: #1c2a8a;
+  color: gold;
+  font-size: clamp(1rem, 5vh, 1.8rem);
+  font-weight: bold;
+}
+.App .host-cell-played { border: none; background: rgba(255, 255, 255, 0.04); }
+.host-cell-mark {
+  position: absolute;
+  top: 1px;
+  right: 4px;
+  font-size: 0.6em;
+}
+.App .host-cell-special-naughty .host-cell-mark { color: #ff6b81; }
+.App .host-cell-special-nice .host-cell-mark { color: #3ddc84; }
+.host-confirm {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+.host-confirm-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #1c2350;
+  border: 2px solid white;
+}
+.host-confirm-title { font-size: 1.3rem; font-weight: bold; }
+.host-confirm-buttons { display: flex; gap: 10px; }
+.host-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 10px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+.host-badge-naughty { background: crimson; }
+.host-badge-nice { background: green; }
+
+/* Question: the question and answer on the left, controls on the right. */
+.host-question {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 42%);
+  gap: 10px;
+  padding: 8px;
+}
+.host-qa, .host-controls {
+  min-height: 0;
+  overflow-y: auto;
+}
+.host-qmeta { opacity: 0.8; font-size: 0.85rem; margin-bottom: 4px; }
+.host-qimg { max-width: 100%; max-height: 30vh; object-fit: contain; }
+.host-qtext { font-size: 1.3rem; white-space: pre-wrap; margin-bottom: 8px; }
+.host-answer {
+  padding: 8px 10px;
+  border: 2px solid gold;
+  border-radius: 10px;
+  background: rgba(255, 215, 0, 0.12);
+  font-size: 1.3rem;
+  font-weight: bold;
+  white-space: pre-wrap;
+}
+.host-answer-label {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: gold;
+}
+.host-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.host-status { font-size: 1.15rem; }
+.host-status-sub { font-size: 0.8rem; opacity: 0.75; }
+.host-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.host-pair .host-action { min-height: 64px; }
+.host-team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 8px; }
+.host-team-pair { display: flex; gap: 4px; }
+.host-team-award { flex: 1; min-width: 0; min-height: 56px; overflow: hidden; text-overflow: ellipsis; }
+.host-team-wrong { flex: none; width: 44px; padding: 0; }
+
+/* Shown while the TV is out of reach, over the (stale) view. */
+.host-offline {
+  z-index: 210;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.75);
+  color: white;
+  text-align: center;
+}
+
+/* Portrait phones: ask for a rotation. Pure CSS, so the connection keeps running behind it. */
+.host-rotate-overlay { display: none; }
+@media (orientation: portrait) and (max-width: 600px) {
+  .host-view .host-rotate-overlay {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #0b1020;
+    font-size: 1.6rem;
+    font-weight: bold;
+    text-align: center;
+  }
+  .host-rotate-icon { font-size: 4rem; }
+  .host-rotate-sub { font-size: 1rem; font-weight: normal; opacity: 0.8; }
+}

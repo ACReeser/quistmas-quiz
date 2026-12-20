@@ -117,6 +117,21 @@ describe('Game controlsEnabled', () => {
   });
 });
 
+test('clicking a played cell does nothing and does not duplicate it in the saved game', () => {
+  localStorage.clear();
+  const { container } = render(
+    <Game teams={teams} config={{ questionSetId: '2024-1', flowType: 'roundRobin' }} backToMenu={vi.fn()} />
+  );
+  const cell = container.querySelectorAll('td')[0];
+  fireEvent.click(cell);
+  fireEvent.click(screen.getByText('Answer'));
+  fireEvent.click(screen.getByText('Back to Board'));
+
+  fireEvent.click(cell);
+  expect(container.querySelector('.modal')).toBeNull();
+  expect(JSON.parse(localStorage.getItem('done')!)).toEqual([{ cat: 0, i: 0 }]);
+});
+
 describe('Game persistence', () => {
   beforeEach(() => localStorage.clear());
 

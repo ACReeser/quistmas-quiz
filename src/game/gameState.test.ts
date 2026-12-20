@@ -72,6 +72,13 @@ describe('openQuestion', () => {
     expect(run(fresh, rr, open(0, 9))).toBe(fresh);
   });
 
+  test('ignores a cell that has already been played', () => {
+    const played = run(makeState(), rr, open(0, 0), { type: 'rrCorrect' }, { type: 'closeQuestion' });
+    expect(played.categories[0].rows[0].points).toBeNull();
+    expect(run(played, rr, open(0, 0))).toBe(played);
+    expect(run(played, buzzer, open(0, 0))).toBe(played);
+  });
+
   test('does not mutate the previous state', () => {
     const before = makeState();
     const snapshot = structuredClone(before);

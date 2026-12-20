@@ -172,7 +172,7 @@ export function gameReducer(state: IGameState, action: GameAction, config: GameC
     case 'openQuestion': {
       if (q) return state; // one question at a time
       const row = state.categories[action.catI]?.rows[action.rowI];
-      if (!row) return state;
+      if (!row || row.points === null) return state; // missing, or already played
       return withQuestion({
         categoryI: action.catI,
         rowI: action.rowI,

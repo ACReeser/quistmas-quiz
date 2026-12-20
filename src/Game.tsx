@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import './App.css';
 import Question from './Question';
+import { Category, cloneCategories, getQuestionSet } from './QuestionSets';
+import { GameConfig } from './GameConfig';
 
 // Randomly assigns NAUGHTY and NICE squares (2 of each) to eligible questions
 // Eligible = 200, 300, or 400 point questions (not 100 or 500)
@@ -58,18 +60,7 @@ function assignSpecialSquares(categories: IGameState['categories']) {
 }
 
 interface IGameState{
-  categories: {
-    name: string,
-    rows: {
-      points: number|null,
-      imgSrc?: string,
-      question: string,
-      size: string,
-      answer: string,
-      special?: 'NAUGHTY' | 'NICE',
-      specialPoints?: number
-    }[]
-  }[],
+  categories: Category[],
   pointSum: number[],
   currentQuestion?: {
     question: string, 
@@ -85,60 +76,9 @@ interface IGameState{
   nextTeamTurn: number
 }
 
-function beginGameState(teams: string[], initialCurrentTeam: number = 0, initialNextTeam: number = 1): IGameState{
+function beginGameState(categories: Category[], teams: string[], initialCurrentTeam: number = 0, initialNextTeam: number = 1): IGameState{
   const gameState: IGameState = {
-    categories: [
-      {
-        name: 'Tradit-omoji',
-        rows: [
-          {points: 100, question: '\n🤢👕🏆', size: '22vh', answer: 'Ugly Sweater Contest'}, 
-          {points: 200, question: '\n🧝‍♂️⤵️🐚f', size: '22vh', answer: 'Elf on the Shelf'},
-          {points: 300, question: '\n🕵️🎅', size: '22vh', answer: 'Secret Santa'},
-          {points: 400, question: '\n🥊🌅', size: '21vh', answer: 'Boxing Day'}, 
-          {points: 500, question: '\n♟️🥜🔥', size: '21vh', answer:'Chestnut Roasting'},
-        ]
-      },
-      {
-        name: 'Holiday Horror',
-        rows: [
-          {points: 100, question: "Which cheery red plant was incorrectly said to be toxic by a 1919 urban legend?", size: '14vh', answer: 'Poinsettia'}, 
-          {points: 200, question: "Which Ghost is intentionally designed to look like the Grim Reaper?", size: '13vh', answer: "Christmas Yet to Come / Ghost of Christmas Future"}, 
-          {points: 300, question: "Which plant translates to \"dung-on-a-twig\" in its English / Germanic roots?", size: '14vh', answer: 'Mistletoe'}, 
-          {points: 400, question: "The original 1816 Mouse King had how many heads?", size: '16vh', answer: 'seven'}, 
-          {points: 500, question: "A popular and bizarre motif on Victorian-era Christmas cards in the late 1800s featured what common garden bird lying dead on its back?", size: '13vh', answer: 'Robins or Wrens'}, 
-        ]
-      },
-      {
-        name: 'Misleading Melodies',
-        rows: [
-          {points: 100, question: "Which song about a reindeer is actually a modern 1948 melody written for the Montgomery Ward department store?", size: '14vh', answer: "Rudolph the Red-Nosed Reindeer"}, 
-          {points: 200, question: "Which incredibly popular Christmas song was originally written for Thanksgiving in 1857?", size: '15vh', answer: 'Jingle Bells'}, 
-          {points: 300, question: "This 1719 hymn was not about Christmas, but about Jesus' return, thus: \"the Lord is come\".", size: '16vh', answer: 'Joy to the World'}, 
-          {points: 400, question: "\"Tinkle Bells\" was the original 1950 title of which Christmas classic?", size: '14vh', answer: 'Silver Bells'}, 
-          {points: 500, question: "Irving Berlin wrote \"White Christmas\" while frequenting which snow-free hotel amenity?", size: '16vh', answer: 'Lounging at the poolside'}, 
-        ]
-      },
-      {
-        name: 'Christmas Crime',
-        rows: [
-          {points: 100, question: "What meaty dish does the Grinch steal from the Whos?", size: '16vh', answer: 'Roast Beast'}, 
-          {points: 200, question: "What term, popularized from 2007 onwards, is a rakish term for a \"suburban thief\"?", size: '14vh', answer: "Porch Pirate"}, 
-          {points: 300, question: "On Christmas Eve in 1985, two men robbed Mayan and Aztec artifacts from a museum in which North American capital?", size: '16vh', answer: 'Mexico City'}, 
-          {points: 400, question: "In the 1920s, a man named John Gluck Jr. ran the \"Santa Claus Association\" that pretended to buy gifts in which major US city?", size: '13vh', answer: 'New York City'}, 
-          {points: 500, question: "In 1644, the English Parliament under which head of state officially banned the eating of Christmas plum pudding for being too Catholic?", size: '13vh', answer: 'Oliver Cromwell'}, 
-        ]
-      },
-      {
-        name: 'Holiday Hodgepodge',
-        rows: [
-          {points: 100, question: "According to a 2020 poll by YouGov, 59% of millennials consider which film to be a \"Christmas Movie\"?", size: '14vh', answer: 'Die Hard'}, 
-          {points: 200, question: "Sent on December 3, 1992, what two-word holiday greeting was the content of the world’s first-ever SMS text message?", size: '14vh', answer: 'Merry Christmas'}, 
-          {points: 300, question: "During WWI, what was the name given to the unofficial series of widespread ceasefires along the Western Front around December 1914?", size: '13vh', answer: 'Christmas Truce'}, 
-          {points: 400, question: "The world's first commercial Christmas card was commissioned by Sir Henry Cole in 1843. It caused a scandal because it depicted a young child drinking what?", size: '13vh', answer: 'Wine'}, 
-          {points: 500, question: "\"Xmas\", an abbreviation in use since at least the 1800s by Samuel Coleridge, Lord Byron, and Lewis Carroll, derives from which Greek letter?", size: '12vh', answer: 'Chi'},
-        ]
-      }
-    ],
+    categories,
     pointSum: teams.map(x => 0),
     currentTeamTurn: initialCurrentTeam,
     nextTeamTurn: initialNextTeam
@@ -177,19 +117,22 @@ function loadPoints(): number[]{
 
 function Game(props: {
   teams: string[],
+  config: GameConfig,
   backToMenu: () => void,
   initialCurrentTeam?: number,
   initialNextTeam?: number
 }) {
   const [state, setState] = useState<IGameState>(() => {
     const template = beginGameState(
+      cloneCategories(getQuestionSet(props.config.questionSetId)),
       props.teams,
       props.initialCurrentTeam ?? 0,
       props.initialNextTeam ?? ((props.teams.length > 1) ? 1 : 0)
     );
     loadZeroedQuestions().forEach((q) => {
       if (q.cat != null && q.i != null){
-        template.categories[q.cat].rows[q.i].points = null;
+        const row = template.categories[q.cat]?.rows[q.i];
+        if (row) row.points = null;
       }
     });
     loadPoints().forEach((points, i) => {
@@ -221,63 +164,30 @@ function Game(props: {
       }
     }
   }
+  // Sets have 3-5 categories, so the board is built from the data.
+  const rowCount = Math.max(0, ...state.categories.map(c => c.rows.length));
+  const rowIndices = Array.from({length: rowCount}, (_, i) => i);
   return (
     <div className='App-flex-v'>
       <div>
         <table className='jeopardy'>
           <thead>
             <tr>
-              <th>
-                {state.categories[0].name}
-              </th>
-              <th>
-                {state.categories[1].name}
-              </th>
-              <th>
-                {state.categories[2].name}
-              </th>
-              <th>
-                {state.categories[3].name}
-              </th>
-              <th>
-                {state.categories[4].name}
-              </th>
-            </tr>
-            <tr>
               {
-                [0, 1, 2, 3, 4].map((cat) => {
-                  return <td onClick={zoomQuestion(cat, 0)}>{state.categories[cat].rows[0].points}</td>
-                })
+                state.categories.map((cat, catI) => <th key={catI}>{cat.name}</th>)
               }
             </tr>
-            <tr>
-              {
-                [0, 1, 2, 3, 4].map((cat) => {
-                  return <td onClick={zoomQuestion(cat, 1)}>{state.categories[cat].rows[1].points}</td>
-                })
-              }
-            </tr>
-            <tr>
-              {
-                [0, 1, 2, 3, 4].map((cat) => {
-                  return <td onClick={zoomQuestion(cat, 2)}>{state.categories[cat].rows[2].points}</td>
-                })
-              }
-            </tr>
-            <tr>
-              {
-                [0, 1, 2, 3, 4].map((cat) => {
-                  return <td onClick={zoomQuestion(cat, 3)}>{state.categories[cat].rows[3].points}</td>
-                })
-              }
-            </tr>
-            <tr>
-              {
-                [0, 1, 2, 3, 4].map((cat) => {
-                  return <td onClick={zoomQuestion(cat, 4)}>{state.categories[cat].rows[4].points}</td>
-                })
-              }
-            </tr>
+            {
+              rowIndices.map((rowI) => (
+                <tr key={rowI}>
+                  {
+                    state.categories.map((cat, catI) => (
+                      <td key={catI} onClick={zoomQuestion(catI, rowI)}>{cat.rows[rowI]?.points}</td>
+                    ))
+                  }
+                </tr>
+              ))
+            }
           </thead>
         </table>
       </div>
@@ -295,8 +205,11 @@ function Game(props: {
         }
       </div>
       {
-        state.currentQuestion != null ? 
-        <Question 
+        // Game flow seam: props.config.flowType selects how a question is played.
+        // TODO(buzzer): when flowType === 'buzzer', render the buzzer question
+        // component here instead. Until then every flow uses round robin <Question>.
+        state.currentQuestion != null ?
+        <Question
           teams={props.teams} 
           teamScores={state.pointSum}
           question={state.currentQuestion.question} 
@@ -308,7 +221,8 @@ function Game(props: {
           special={state.currentQuestion.special}
           specialPoints={state.currentQuestion.specialPoints}
           close={(teamIndexForPoints: number, naughtyNiceTeamIndex?: number) => {
-            const categories = {...state.categories};
+            // Copy categories as an array (spreading into {} would turn it into an object).
+            const categories = state.categories.map(c => ({...c, rows: c.rows.map(r => ({...r}))}));
             const newPoints = [...state.pointSum];
             let newCurrent = state.currentTeamTurn;
             let newNext = state.nextTeamTurn;
@@ -328,6 +242,7 @@ function Game(props: {
               }
               categories[state.currentQuestion.categoryI].rows[state.currentQuestion.rowI].points = null;
               localStorage.setItem('done', JSON.stringify(loadZeroedQuestions().concat([{cat: state.currentQuestion.categoryI, i: state.currentQuestion.rowI}])));
+              // Round robin turn order. TODO(buzzer): buzzer flow turn handling belongs here.
               // Advance turn if a team was selected
               if (teamIndexForPoints > -1) {
                 newCurrent = state.nextTeamTurn;

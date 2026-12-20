@@ -1,4 +1,6 @@
-export const _2022_Questions_1 = [
+import type { Category } from './QuestionSets';
+
+export const _2022_Questions_1: Category[] = [
     {
       name: 'Christmas Cinemoji',
       rows: [
@@ -31,7 +33,7 @@ export const _2022_Questions_1 = [
     }
   ];
 
-export const _2022_Questions_2 = [
+export const _2022_Questions_2: Category[] = [
   {
     name: 'Christmas Cinemoji',
     rows: [
@@ -64,7 +66,7 @@ export const _2022_Questions_2 = [
   }
 ];
 
-export const _2023_Questions_1 = [
+export const _2023_Questions_1: Category[] = [
   {
     name: 'Melodymoji',
     rows: [
@@ -107,7 +109,7 @@ export const _2023_Questions_1 = [
   }
 ];
 
-const _2023_Questions_2 = [
+export const _2023_Questions_2: Category[] = [
   {
     name: 'Melodymoji',
     rows: [

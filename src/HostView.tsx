@@ -219,27 +219,36 @@ function QuestionPanel(props: {
         ) : isBuzzer ? (
           <>
             <div className="host-status">
-              {winner !== null ? `✅ ${teams[winner]}${points !== null ? ` +${points}` : ''}` : 'Who buzzed in?'}
+              {winner !== null ? `✅ ${teams[winner]}${points !== null ? ` +${points}` : ''}` : 'Mark the answer'}
             </div>
             <div className="host-team-grid">
               {teams.map((team, i) => {
                 const isWinner = winner === i;
                 const isWrong = flow.buzzer.wrongTeams.includes(i);
+                // One connected group: [team label][✅ correct][❌ wrong]. The name is only a label.
                 return (
-                  <div key={i} className="host-team-pair">
-                    <button
-                      type="button"
-                      className={'host-action host-team-award' + (isWinner ? ' host-action-win' : '')}
-                      style={isWrong && !isWinner ? { opacity: 0.45, textDecoration: 'line-through' } : undefined}
-                      aria-label={`Award ${team}`}
-                      onClick={send({ type: 'buzzAward', team: i })}
+                  <div key={i} className="host-team-pair" role="group" aria-label={team}>
+                    <span
+                      className={'host-team-name' + (isWinner ? ' host-team-name-win' : '')}
+                      style={isWrong && !isWinner ? { opacity: 0.55, textDecoration: 'line-through' } : undefined}
                     >
                       {team}
+                    </span>
+                    <button
+                      type="button"
+                      className={'host-team-btn host-team-correct' + (isWinner ? ' host-team-btn-on-win' : '')}
+                      aria-label={`Award ${team}`}
+                      title="Correct answer"
+                      aria-pressed={isWinner}
+                      onClick={send({ type: 'buzzAward', team: i })}
+                    >
+                      ✅
                     </button>
                     <button
                       type="button"
-                      className={'host-action host-team-wrong' + (isWrong ? ' host-action-bad' : '')}
+                      className={'host-team-btn host-team-wrong' + (isWrong ? ' host-team-btn-on-bad' : '')}
                       aria-label={`Mark ${team} wrong`}
+                      title="Wrong answer"
                       aria-pressed={isWrong}
                       onClick={send({ type: 'buzzToggleWrong', team: i })}
                     >

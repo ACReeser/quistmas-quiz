@@ -93,33 +93,60 @@ function BuzzerQuestion(props: {
                                     </span>
                                 );
                             }
+                            // One connected group: [team label][✅ correct][❌ wrong], no gaps.
+                            const segment: React.CSSProperties = {
+                                height: 44,
+                                margin: 0,
+                                border: 'none',
+                                borderRadius: 0,
+                                color: 'white',
+                                fontSize: '1em',
+                                cursor: 'pointer'
+                            };
                             return (
-                                <span key={i} style={{ display: 'inline-flex', alignItems: 'center' }}>
+                                <span key={i} role="group" aria-label={team} style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'stretch',
+                                    overflow: 'hidden',
+                                    borderRadius: 8,
+                                    border: '2px solid #888'
+                                }}>
+                                    <span style={{
+                                        ...teamLabelStyle,
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        height: 44,
+                                        padding: '0 0.8em',
+                                        background: isWinner ? 'green' : '#222',
+                                        opacity: isWrong && !isWinner ? 0.5 : 1,
+                                        textDecoration: isWrong && !isWinner ? 'line-through' : 'none'
+                                    }}>
+                                        {teamLabel}
+                                    </span>
                                     <button
                                         aria-label={`Award ${team}`}
+                                        title="Correct answer"
+                                        aria-pressed={isWinner}
                                         onClick={() => dispatch({ type: 'buzzAward', team: i })}
                                         style={{
-                                            background: isWinner ? 'green' : '#222',
-                                            color: 'white',
-                                            fontWeight: 'bold',
-                                            minWidth: 100,
-                                            opacity: isWrong && !isWinner ? 0.4 : 1,
-                                            textDecoration: isWrong && !isWinner ? 'line-through' : 'none',
-                                            cursor: 'pointer'
+                                            ...segment,
+                                            minWidth: 52,
+                                            background: isWinner ? '#1b8a3a' : '#3a3a3a',
+                                            borderLeft: '2px solid #888'
                                         }}
                                     >
-                                        {teamLabel}
+                                        ✅
                                     </button>
                                     <button
                                         aria-label={`Mark ${team} wrong`}
+                                        title="Wrong answer"
                                         aria-pressed={isWrong}
                                         onClick={() => dispatch({ type: 'buzzToggleWrong', team: i })}
                                         style={{
-                                            background: isWrong ? 'crimson' : '#444',
-                                            color: 'white',
-                                            fontSize: '0.8em',
-                                            marginLeft: 2,
-                                            cursor: 'pointer'
+                                            ...segment,
+                                            minWidth: 52,
+                                            background: isWrong ? 'crimson' : '#3a3a3a',
+                                            borderLeft: '2px solid #888'
                                         }}
                                     >
                                         ❌

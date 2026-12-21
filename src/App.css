@@ -3,6 +3,10 @@
   background-color: rgb(6,12,233);
   min-height: 100vh;
   color: white;
+  /* Text first; emoji that Libre Franklin lacks fall through to Noto Color Emoji, which
+     index.html loads from Google Fonts (sliced, so every emoji is covered). Windows 10's
+     own emoji font has nothing newer than Unicode 12. emojiCoverage.test.ts checks this. */
+  font-family: "Libre Franklin", "Noto Color Emoji", sans-serif;
 }
 
 .App-logo {

@@ -3,11 +3,11 @@ export const _2024_Questions_1: Category[] = [
   {
     name: 'Mixolomoji',
     rows: [
-      {points: 100, question: '\n🔥🍫', size: '22vh', answer: 'Hot Chocolate'}, 
-      {points: 200, question: '\n🍊🍍🍎🪵🌿', size: '22vh', answer: 'Wassail'},
-      {points: 300, question: '\n🎄🥊', size: '21vh', answer: 'Christmas Punch'}, 
-      {points: 400, question: '\n🌵🥚🧠', size: '21vh', answer:'Spiked Eggnog'},
-      {points: 500, question: '\n🫏🍷', size: '22vh', answer: 'Mulled Wine'},
+      {points: 100, question: '🔥🍫', size: '22vh', answer: 'Hot Chocolate'}, 
+      {points: 200, question: '🍊🍍🍎🪵🌿', size: '22vh', answer: 'Wassail'},
+      {points: 300, question: '🎄🥊', size: '21vh', answer: 'Christmas Punch'}, 
+      {points: 400, question: '🌵🥚🧠', size: '21vh', answer:'Spiked Eggnog'},
+      {points: 500, question: '🫏🍷', size: '22vh', answer: 'Mulled Wine'},
     ]
   },
   {
@@ -46,11 +46,11 @@ export const _2024_Questions_2: Category[] = [
   {
     name: 'Mixolomoji',
     rows: [
-      { points: 100, question: '\n🍎 cy+🚪', size: '22vh', answer: 'Apple Cider' },
-      { points: 200, question: '\n🌶️🍬 🐮+ca', size: '22vh', answer: 'Peppermint Mocha' },
-      { points: 300, question: '\n🌮🔥🍫', size: '22vh', answer: 'Mexican Hot Chocolate' },
-      { points: 400, question: '\n🔥🧈 🏃‍♂️-n+m', size: '21vh', answer: 'Hot Buttered Rum' },
-      { points: 500, question: '\n😾 and 🐭 (names)', size: '21vh', answer: 'Tom and Jerry' },
+      { points: 100, question: '🍎 cy+🚪', size: '22vh', answer: 'Apple Cider' },
+      { points: 200, question: '🌶️🍬 🐮+ca', size: '22vh', answer: 'Peppermint Mocha' },
+      { points: 300, question: '🌮🔥🍫', size: '22vh', answer: 'Mexican Hot Chocolate' },
+      { points: 400, question: '🔥🧈 🏃‍♂️-n+m', size: '21vh', answer: 'Hot Buttered Rum' },
+      { points: 500, question: '😾 and 🐭 (names)', size: '21vh', answer: 'Tom and Jerry' },
     ]
   },
   {
@@ -89,11 +89,11 @@ export const _2025_Questions_1: Category[] = [
       {
         name: 'Yummoji',
         rows: [
-          {points: 100, question: '\n🦃🦆🐓', size: '22vh', answer: 'Turducken'}, 
-          {points: 200, question: '\n🎄🪵', size: '22vh', answer: 'Yule Log'},
-          {points: 300, question: '\n🫚🍞👨', size: '22vh', answer: 'Gingerbread Man'},
-          {points: 400, question: '\n🌶️🍬🐶', size: '21vh', answer: 'Peppermint Bark'}, 
-          {points: 500, question: '\n🍃🔑💩🛎️', size: '21vh', answer:'Figgy Pudding'},
+          {points: 100, question: '🦃🦆🐓', size: '22vh', answer: 'Turducken'}, 
+          {points: 200, question: '🎄🪵', size: '22vh', answer: 'Yule Log'},
+          {points: 300, question: '🫚🍞👨', size: '22vh', answer: 'Gingerbread Man'},
+          {points: 400, question: '🌶️🍬🐶', size: '21vh', answer: 'Peppermint Bark'}, 
+          {points: 500, question: '🍃🔑💩🛎️', size: '21vh', answer:'Figgy Pudding'},
         ]
       },
       {
@@ -139,15 +139,15 @@ export const _2025_Questions_1: Category[] = [
     ]
     ;
 
-export const _2026_Questions_1: Category[] = [
+export const _2025_Questions_2: Category[] = [
   {
     name: 'Tradit-omoji',
     rows: [
-      {points: 100, question: '\n🤢👕🏆', size: '22vh', answer: 'Ugly Sweater Contest'},
-      {points: 200, question: '\n🧝‍♂️⤵️🐚f', size: '22vh', answer: 'Elf on the Shelf'},
-      {points: 300, question: '\n🕵️🎅', size: '22vh', answer: 'Secret Santa'},
-      {points: 400, question: '\n🥊🌅', size: '21vh', answer: 'Boxing Day'},
-      {points: 500, question: '\n♟️🥜🔥', size: '21vh', answer:'Chestnut Roasting'},
+      {points: 100, question: '🤢👕🏆', size: '22vh', answer: 'Ugly Sweater Contest'},
+      {points: 200, question: '🧝‍♂️⤵️🐚f', size: '22vh', answer: 'Elf on the Shelf'},
+      {points: 300, question: '🕵️🎅', size: '22vh', answer: 'Secret Santa'},
+      {points: 400, question: '🥊🌅', size: '21vh', answer: 'Boxing Day'},
+      {points: 500, question: '♟️🥜🔥', size: '21vh', answer:'Chestnut Roasting'},
     ]
   },
   {
@@ -188,6 +188,60 @@ export const _2026_Questions_1: Category[] = [
       {points: 300, question: "During WWI, what was the name given to the unofficial series of widespread ceasefires along the Western Front around December 1914?", size: '13vh', answer: 'Christmas Truce'},
       {points: 400, question: "The world's first commercial Christmas card was commissioned by Sir Henry Cole in 1843. It caused a scandal because it depicted a young child drinking what?", size: '13vh', answer: 'Wine'},
       {points: 500, question: "\"Xmas\", an abbreviation in use since at least the 1800s by Samuel Coleridge, Lord Byron, and Lewis Carroll, derives from which Greek letter?", size: '12vh', answer: 'Chi'},
+    ]
+  }
+];
+
+
+export const _2026_Questions_1: Category[] = [
+  {
+    name: 'Toy-moji',
+    rows: [
+      {points: 100, question: '🦵O', size: '22vh', answer: 'LEGO'},
+      {points: 200, question: '🦁L 🚂', size: '22vh', answer: 'Lionel Train'},
+      {points: 300, question: '📻 🪽', size: '22vh', answer: 'Radio Flyer'},
+      {points: 400, question: '', size: '21vh', answer: ''},
+      {points: 500, question: '', size: '21vh', answer:''},
+    ]
+  },
+  {
+    name: 'Christmas Tree Crossover',
+    rows: [
+      {points: 100, question: "", size: '14vh', answer: ''},
+      {points: 200, question: "", size: '13vh', answer: ""},
+      {points: 300, question: "", size: '14vh', answer: ''},
+      {points: 400, question: "", size: '16vh', answer: ''},
+      {points: 500, question: "", size: '13vh', answer: ''},
+    ]
+  },
+  {
+    name: 'Movie Melodies',
+    rows: [
+      {points: 100, question: "", size: '14vh', answer: "Rudolph the Red-Nosed Reindeer"},
+      {points: 200, question: "", size: '15vh', answer: 'Jingle Bells'},
+      {points: 300, question: "", size: '16vh', answer: 'Joy to the World'},
+      {points: 400, question: "", size: '14vh', answer: 'Silver Bells'},
+      {points: 500, question: "", size: '16vh', answer: 'Lounging at the poolside'},
+    ]
+  },
+  {
+    name: 'Gift Tag Team',
+    rows: [
+      {points: 100, question: "", size: '16vh', answer: 'Roast Beast'},
+      {points: 200, question: "", size: '14vh', answer: "Porch Pirate"},
+      {points: 300, question: "", size: '16vh', answer: 'Mexico City'},
+      {points: 400, question: "", size: '13vh', answer: 'New York City'},
+      {points: 500, question: "", size: '13vh', answer: 'Oliver Cromwell'},
+    ]
+  },
+  {
+    name: 'Holiday Hodgepodge',
+    rows: [
+      {points: 100, question: "", size: '14vh', answer: 'Die Hard'},
+      {points: 200, question: "", size: '14vh', answer: 'Merry Christmas'},
+      {points: 300, question: "In which decade did North American Air Defense Command start tracking Santa's flight across the USA and Canada?", size: '13vh', answer: '1950s (1955)'},
+      {points: 400, question: "", size: '13vh', answer: 'Wine'},
+      {points: 500, question: "", size: '12vh', answer: 'Chi'},
     ]
   }
 ];

@@ -27,7 +27,7 @@ export const _2024_Questions_1: Category[] = [
       {points: 200, question: "The Conductor in\n“The Polar Express\"\n(2004)", size: '16vh', answer: "Tom Hanks"}, 
       {points: 300, question: "George Bailey in\n“It’s a Wonderful Life”\n(1946) ", size: '16vh', answer: 'Jimmy Stewart'}, 
       {points: 400, question: "Kate McCallister in\n“Home Alone”\n(1990)", size: '16vh', answer: 'Catherine O\'Haram'}, 
-      {points: 500, question: "Shelter manager Karen Allen in “Scrooged”\n(1988)", size: '16vh', answer: 'Karen Allen'}, 
+      {points: 500, question: "Shelter manager Claire Phillips in “Scrooged”\n(1988)", size: '16vh', answer: 'Karen Allen'}, 
     ]
   },
   {
@@ -197,51 +197,51 @@ export const _2026_Questions_1: Category[] = [
   {
     name: 'Toy-moji',
     rows: [
-      {points: 100, question: '🦵O', size: '22vh', answer: 'LEGO'},
-      {points: 200, question: '🦁L 🚂', size: '22vh', answer: 'Lionel Train'},
-      {points: 300, question: '📻 🪽', size: '22vh', answer: 'Radio Flyer'},
-      {points: 400, question: '', size: '21vh', answer: ''},
-      {points: 500, question: '', size: '21vh', answer:''},
+      {points: 100, question: '🦵 O', size: '22vh', answer: 'LEGO'},
+      {points: 200, question: '🦁-l 🚂', size: '22vh', answer: 'Lionel Train'},
+      {points: 300, question: '🫘-e 👶', size: '21vh', answer: 'Beanie Baby'},
+      {points: 400, question: '📻 🪽', size: '22vh', answer: 'Radio Flyer'},
+      {points: 500, question: '🙋‍♀️ 🤏 🐎', size: '21vh', answer:'My Little Pony'},
     ]
   },
   {
     name: 'Christmas Tree Crossover',
     rows: [
-      {points: 100, question: "", size: '14vh', answer: ''},
-      {points: 200, question: "", size: '13vh', answer: ""},
-      {points: 300, question: "", size: '14vh', answer: ''},
-      {points: 400, question: "", size: '16vh', answer: ''},
-      {points: 500, question: "", size: '13vh', answer: ''},
+      {points: 100, question: "This tree found between green and indigo in the rainbow", size: '14vh', answer: 'Blue spruce'},
+      {points: 200, question: "This tree found south of Maryland and with Ms Dare", size: '14vh', answer: 'Virginia pine'},
+      {points: 300, question: "This tree found among highlands and lowlands and golf lands", size: '13vh', answer: "Scotch pine"},
+      {points: 400, question: "This tree found in Seattle radio stations", size: '16vh', answer: 'Fraser (Crane) fir'},
+      {points: 500, question: "This tree found playing roles in 'Wall Street', 90s thrillers, and the MCU", size: '13vh', answer: '(Micheal) Douglas fir'},
     ]
   },
   {
     name: 'Movie Melodies',
     rows: [
-      {points: 100, question: "", size: '14vh', answer: "Rudolph the Red-Nosed Reindeer"},
-      {points: 200, question: "", size: '15vh', answer: 'Jingle Bells'},
-      {points: 300, question: "", size: '16vh', answer: 'Joy to the World'},
-      {points: 400, question: "", size: '14vh', answer: 'Silver Bells'},
-      {points: 500, question: "", size: '16vh', answer: 'Lounging at the poolside'},
+      {points: 100, question: "'Where Are You Christmas?' was written for this film's Cindy Lou Who", size: '14vh', answer: "How the Grinch Stole Christmas (2000)"},
+      {points: 200, question: "In 'Holiday Inn', Bing Crosby sang this plea for a monochrome day.", size: '16vh', answer: 'White Christmas'},
+      {points: 300, question: "John Williams composed 'Somewhere in My Memory' from this slapstick family film.", size: '14vh', answer: 'Home Alone'},
+      {points: 400, question: "Say, what's in this 1949 film 'Neptune's Daughter'?", size: '15vh', answer: 'Baby, It\'s Cold Outside'},
+      {points: 500, question: "Can you 'Believe' Josh Groban was featured in this 2004 animated flick?", size: '16vh', answer: 'The Polar Express'},
     ]
   },
   {
     name: 'Gift Tag Team',
     rows: [
-      {points: 100, question: "", size: '16vh', answer: 'Roast Beast'},
-      {points: 200, question: "", size: '14vh', answer: "Porch Pirate"},
-      {points: 300, question: "", size: '16vh', answer: 'Mexico City'},
-      {points: 400, question: "", size: '13vh', answer: 'New York City'},
-      {points: 500, question: "", size: '13vh', answer: 'Oliver Cromwell'},
+      {points: 100, question: "Scalding chocolate rice cereal", size: '13vh', answer: 'Hot Cocoa Pebbles'},
+      {points: 200, question: "Counterfeit flurries in a glass ball", size: '13vh', answer: 'Fake snow globe'},
+      {points: 300, question: "Plain sucrose treat stamper", size: '16vh', answer: 'Sugar cookie cutter'},
+      {points: 400, question: "Jif and Peter Pan at room-temp, covered, and on the table", size: '14vh', answer: "Peanut butter dish"},
+      {points: 500, question: "No need to hang lights on this Christmas tree apparel", size: '16vh', answer: 'Prelit tree skirt'},
     ]
   },
   {
     name: 'Holiday Hodgepodge',
     rows: [
-      {points: 100, question: "", size: '14vh', answer: 'Die Hard'},
-      {points: 200, question: "", size: '14vh', answer: 'Merry Christmas'},
-      {points: 300, question: "In which decade did North American Air Defense Command start tracking Santa's flight across the USA and Canada?", size: '13vh', answer: '1950s (1955)'},
-      {points: 400, question: "", size: '13vh', answer: 'Wine'},
-      {points: 500, question: "", size: '12vh', answer: 'Chi'},
+      {points: 100, question: "How does Santa die in 'The Santa Clause'?", size: '14vh', answer: 'Falls off the roof'},
+      {points: 200, question: "Whether venti, half-caf, or no-foam, it's Starbucks' most popular holiday drink", size: '13vh', answer: 'Peppermint Mocha'},
+      {points: 300, question: "Name O. Henry's touching story of ironic gift choices.", size: '14vh', answer: 'The Gift of the Magi'},
+      {points: 400, question: "In which decade did North American Air Defense Command start tracking Santa's flight across the USA and Canada?", size: '13vh', answer: '1950s (1955)'},
+      {points: 500, question: "Frank Borman, Jim Lovell, and Bill Anders spent Christmas Eve orbiting the moon on which Apollo mission?", size: '12vh', answer: 'Apollo 8'},
     ]
   }
 ];

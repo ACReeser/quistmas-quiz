@@ -205,14 +205,13 @@ export const _2026_Questions_1: Category[] = [
     ]
   },
   {
-    name: 'Christmas Tree Crossover',
+    name: 'The Nutcracker',
     rows: [
-      {points: 100, question: "This tree found between green and indigo in the rainbow", size: '14vh', answer: 'Blue spruce'},
-      {points: 200, question: "This tree found south of Maryland and with Ms Dare", size: '14vh', answer: 'Virginia pine'},
-      {points: 300, question: "This tree found among highlands and lowlands and golf lands", size: '13vh', answer: "Scotch pine"},
-      {points: 400, question: "This tree found in Seattle radio stations", size: '16vh', answer: 'Fraser (Crane) fir'},
-      {points: 500, question: "This tree found playing roles in 'Wall Street', 90s thrillers, and the MCU", size: '13vh', answer: '(Micheal) Douglas fir'},
-    ]
+      {points: 100, question: "Name the character who journeys from Christmas parties to mouse-ridden battlefields", size: '14vh', answer: 'Clara'},
+      {points: 200, question: "The Nutcracker ballet premeried here, in Russia's 'second city'", size: '14vh', answer: 'Saint Petersburg'},
+      {points: 300, question: "In 1816, E. T. A. Hoffmann wrote the original story that became The Nutcracker in which large wooded European country.", size: '13vh', answer: "Germany"},
+      {points: 400, question: "Name the piano-like instrument that uses metal plates, not strings, to produce the sugar-plum fairy sounds", size: '16vh', answer: 'Celesta'},
+      {points: 500, question: "Which nationally popular cute toy franchise released a 'Nutcracker Suite' animated feature in 1988?", size: '13vh', answer: 'Care Bears'},    ]
   },
   {
     name: 'Movie Melodies',
